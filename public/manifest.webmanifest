@@ -1,0 +1,48 @@
+{
+  "name": "Cheeky — Skincare, clearly free.",
+  "short_name": "Cheeky",
+  "description": "A 100% free-forever, no-forced-login skincare companion: on-device photo check-ins, product & ingredient scanning, a personalised routine and progress tracking.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0912",
+  "theme_color": "#0b0912",
+  "categories": ["health", "lifestyle", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "New skin check-in",
+      "short_name": "Check-in",
+      "description": "Take or upload a photo for an on-device visual read",
+      "url": "/scan",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Scan a product",
+      "short_name": "Scan",
+      "description": "Barcode, label photo or paste an INCI list",
+      "url": "/products/scan",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "My routine",
+      "short_name": "Routine",
+      "description": "Today's AM/PM checklist",
+      "url": "/routine",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Progress",
+      "short_name": "Progress",
+      "description": "Timeline, trends and exports",
+      "url": "/progress",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
