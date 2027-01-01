@@ -193,7 +193,7 @@ export default function ScanPage() {
           />
 
           {phase === "idle" && (
-            <section className="glass card-pad rise">
+            <section data-reveal className="glass card-pad rise">
               <div
                 className="relative flex flex-col items-center justify-center overflow-hidden rounded-[24px] px-5 py-10 text-center transition-all sm:py-14"
                 style={{
@@ -214,7 +214,7 @@ export default function ScanPage() {
                 <div className="pointer-events-none absolute -top-16 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full opacity-60" style={{ background: "radial-gradient(ellipse, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)" }} />
                 <div className="relative w-full max-w-[260px]">
                   <div
-                    className="relative mx-auto mb-5 grid h-28 w-28 place-items-center rounded-full"
+                    className="scan-orb relative mx-auto mb-5 grid h-28 w-28 place-items-center rounded-full"
                     style={{
                       background: "linear-gradient(145deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--ink) 3%, transparent))",
                       border: "1px solid var(--glass-border)",
@@ -263,7 +263,7 @@ export default function ScanPage() {
           )}
 
           {phase === "preview" && previewUrl && (
-            <section className="glass card-pad rise">
+            <section data-reveal className="glass card-pad rise">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div>
                   <p className="kicker">Step 2 of 2</p>
@@ -322,7 +322,7 @@ export default function ScanPage() {
           )}
 
           {phase === "analyzing" && (
-            <section className="glass card-pad rise" aria-live="polite" aria-busy="true">
+            <section data-reveal className="glass card-pad rise" aria-live="polite" aria-busy="true">
               <div className="flex flex-col items-center px-2 py-8 text-center">
                 <div className="relative h-32 w-32">
                   <div className="absolute inset-0 rounded-full opacity-70 pulse-soft" style={{ background: "conic-gradient(from 0deg, var(--accent), color-mix(in srgb, var(--accent) 18%, transparent), var(--accent))", filter: "blur(14px)" }} />
@@ -355,7 +355,7 @@ export default function ScanPage() {
           )}
 
           {phase === "result" && result && (
-            <section className="glass card-pad relative overflow-hidden rise">
+            <section data-reveal className="glass card-pad relative overflow-hidden rise">
               <Confetti fire={fire} />
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -405,9 +405,11 @@ export default function ScanPage() {
                 </div>
               )}
 
-              <Notice tone="info">
-                These are camera-based visual estimates — light, angle and camera processing all move the numbers. Compare photos taken in similar conditions over weeks, not one-off scores. Not a diagnosis.
-              </Notice>
+              <div className="mt-3">
+                <Notice tone="info">
+                  These are camera-based visual estimates — light, angle and camera processing all move the numbers. Compare photos taken in similar conditions over weeks, not one-off scores. Not a diagnosis.
+                </Notice>
+              </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Link href="/" className="btn btn-primary">
@@ -429,7 +431,7 @@ export default function ScanPage() {
 
         {/* Side tips */}
         <aside className="space-y-4 lg:col-span-4">
-          <section className="glass card-pad rise rise-1">
+          <section data-reveal className="glass card-pad rise rise-1">
             <p className="kicker">The 20-second brief</p>
             <h2 className="font-display mt-1.5 text-[1.25rem] font-semibold">How to get a useful read</h2>
             <ul className="mt-3 space-y-3 text-[0.85rem] leading-relaxed">
@@ -460,7 +462,7 @@ export default function ScanPage() {
             </ul>
           </section>
 
-          <section className="glass-tint p-5 rise rise-2">
+          <section data-reveal className="glass-tint p-5 rise rise-2">
             <div className="flex items-center gap-2.5">
               <span className="grid h-9 w-9 place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
                 <Lock size={17} />

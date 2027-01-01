@@ -28,6 +28,7 @@ import {
 import { useApp } from "@/components/AppProvider";
 import ProfileSheet from "@/components/ProfileSheet";
 import { StepGlyph } from "@/components/StepGlyph";
+import { SkinOrb } from "@/components/SkinOrb";
 import {
   Confetti,
   EmptyState,
@@ -207,17 +208,24 @@ export default function TodayPage() {
           {!hasAnything && (
             <section className="glass card-pad rise rise-1 relative overflow-hidden">
               <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-60" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)" }} />
-              <span className="chip chip-accent">
-                <Sparkles size={13} /> Start here
-              </span>
-              <h2 className="font-display mt-3 text-[1.7rem] font-semibold leading-tight sm:text-[2rem]">
-                Your skin story, minus the <span className="gradient-text">subscription plot twist.</span>
-              </h2>
-              <p className="muted mt-2 max-w-xl text-[0.93rem] leading-relaxed">
-                Everything you need is free forever and works without an account. Your photos, products and routine stay in this browser — not on someone&apos;s ad server.
-              </p>
-              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                <Link href="/scan" className="glass-tint group flex flex-col gap-2 p-4 transition-transform hover:-translate-y-0.5" style={{ textDecoration: "none", color: "inherit" }}>
+              <div className="grid grid-cols-1 gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-5">
+                <div className="hero-copy">
+                  <span className="chip chip-accent">
+                    <Sparkles size={13} /> Start here
+                  </span>
+                  <h2 className="font-display mt-3 text-[1.7rem] font-semibold leading-tight sm:text-[2rem]">
+                    Your skin story, minus the <span className="gradient-text">subscription plot twist.</span>
+                  </h2>
+                  <p className="muted mt-2 max-w-xl text-[0.93rem] leading-relaxed">
+                    Everything you need is free forever and works without an account. Your photos, products and routine stay in this browser — not on someone&apos;s ad server.
+                  </p>
+                </div>
+                <div className="hero-orb">
+                  <SkinOrb size={188} />
+                </div>
+              </div>
+              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <Link href="/scan" data-tilt="3" className="glass-tint tilt group flex flex-col gap-2 p-4" style={{ textDecoration: "none", color: "inherit" }}>
                   <span className="grid h-10 w-10 place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
                     <ScanFace size={20} style={{ color: "var(--accent)" }} />
                   </span>
@@ -226,14 +234,14 @@ export default function TodayPage() {
                   </span>
                   <span className="muted text-[0.8rem] leading-snug">A quick photo and an on-device visual read. 20 seconds, tops.</span>
                 </Link>
-                <Link href="/routine" className="glass-flat group flex flex-col gap-2 p-4 transition-transform hover:-translate-y-0.5" style={{ textDecoration: "none", color: "inherit" }}>
+                <Link href="/routine" data-tilt="3" className="glass-flat tilt group flex flex-col gap-2 p-4" style={{ textDecoration: "none", color: "inherit" }}>
                   <span className="grid h-10 w-10 place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
                     <ListChecks size={20} style={{ color: "var(--violet)" }} />
                   </span>
                   <span className="font-display text-[1.05rem] font-semibold">2. Build a routine</span>
                   <span className="muted text-[0.8rem] leading-snug">Start from a template or roll your own. Clash checks included.</span>
                 </Link>
-                <Link href="/products/scan" className="glass-flat group flex flex-col gap-2 p-4 transition-transform hover:-translate-y-0.5" style={{ textDecoration: "none", color: "inherit" }}>
+                <Link href="/products/scan" data-tilt="3" className="glass-flat tilt group flex flex-col gap-2 p-4" style={{ textDecoration: "none", color: "inherit" }}>
                   <span className="grid h-10 w-10 place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
                     <FlaskConical size={20} style={{ color: "var(--mint-deep)" }} />
                   </span>
@@ -260,7 +268,7 @@ export default function TodayPage() {
           {/* Latest check-in */}
           <section className="rise rise-1">
             {latest ? (
-              <div className="glass card-pad relative overflow-hidden">
+              <div className="glass card-pad tilt relative overflow-hidden" data-tilt="2">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <div className="photo-tile !h-[84px] !w-[84px] !rounded-3xl !aspect-auto">
@@ -342,24 +350,9 @@ export default function TodayPage() {
                       </button>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFirstRun(true);
-                      setProfileOpen(true);
-                    }}
-                    className="floaty relative hidden h-32 w-32 flex-none place-items-center rounded-[2rem] sm:grid"
-                    style={{
-                      background: "linear-gradient(145deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--ink) 3%, transparent))",
-                      border: "1px solid var(--glass-border)",
-                    }}
-                    aria-label="Personalise your skin profile"
-                  >
-                    <ScanFace size={54} strokeWidth={1.4} style={{ color: "var(--ink)" }} />
-                    <span className="absolute -bottom-2 rounded-full px-2.5 py-1 text-[0.64rem] font-bold" style={{ background: "var(--ink)", color: "var(--bg)" }}>
-                      say cheese
-                    </span>
-                  </button>
+                  <div className="relative hidden flex-none sm:block">
+                    <SkinOrb size={178} />
+                  </div>
                 </div>
               </div>
             )}
@@ -388,6 +381,18 @@ export default function TodayPage() {
                 </span>
               )}
             </div>
+            {hasRoutine && totalSteps > 0 && (
+              <div className="meter mb-3.5" style={{ height: 6 }} aria-hidden="true">
+                <span
+                  style={{
+                    width: `${Math.round((totalDone / totalSteps) * 100)}%`,
+                    background: allDone
+                      ? "var(--mint-deep)"
+                      : "linear-gradient(90deg, color-mix(in srgb, var(--accent) 60%, transparent), var(--accent))",
+                  }}
+                />
+              </div>
+            )}
 
             {!hasRoutine ? (
               <EmptyState
@@ -505,7 +510,7 @@ export default function TodayPage() {
                 return (
                   <div key={d.dateKey} className="flex flex-1 flex-col items-center gap-1.5">
                     <div
-                      className="relative flex h-11 w-full items-center justify-center overflow-hidden rounded-xl"
+                      className="week-bar relative flex h-11 w-full items-center justify-center overflow-hidden rounded-xl"
                       title={`${relativeDay(d.dateKey, today)}: ${d.rest ? "rest day" : `${d.done}/${d.scheduled} steps`}${d.hasPhoto ? " · check-in" : ""}`}
                       style={{
                         background: d.rest
@@ -516,7 +521,8 @@ export default function TodayPage() {
                               ? `linear-gradient(to top, color-mix(in srgb, var(--mint) 55%, transparent) ${Math.round(d.ratio * 100)}%, var(--track) ${Math.round(d.ratio * 100)}%)`
                               : "var(--track)",
                         border: isToday ? "1.5px solid var(--ink)" : "1px solid var(--chip-border)",
-                      }}
+                        "--i": week.findIndex((x) => x.dateKey === d.dateKey),
+                      } as React.CSSProperties}
                     >
                       <span className="text-[0.66rem] font-bold" style={{ color: d.ratio >= 1 ? "var(--bg)" : d.ratio > 0 ? "var(--ink)" : "var(--faint)" }}>
                         {d.done > 0 ? d.done : ""}
@@ -556,7 +562,7 @@ export default function TodayPage() {
                     onClick={() => onMood(m.value)}
                     aria-pressed={active}
                     aria-label={`${m.label} mood`}
-                    className="flex flex-1 flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 transition-all active:scale-90"
+                    className="mood-btn flex flex-1 flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 transition-all duration-300 hover:-translate-y-0.5 active:scale-90"
                     style={{
                       background: active ? "color-mix(in srgb, var(--accent) 14%, transparent)" : "var(--chip)",
                       border: `1px solid ${active ? "color-mix(in srgb, var(--accent) 55%, transparent)" : "var(--chip-border)"}`,
@@ -575,7 +581,7 @@ export default function TodayPage() {
             <div className="mt-3 flex gap-2">
               <input
                 className="input !min-h-[42px] !py-2 text-[0.84rem]"
-                placeholder={feelingToday ? "Add a note (e.g. tingly after serum)" : "Pick a mood, then add a note"}
+                placeholder={feelingToday ? "Add a note (e.g. tingly after serum)" : "Add a note — pick a mood first"}
                 value={noteDraft}
                 maxLength={140}
                 onChange={(e) => setNoteDraft(e.target.value)}
@@ -594,7 +600,7 @@ export default function TodayPage() {
           </section>
 
           {/* Shelf spotlight */}
-          <section className="glass card-pad rise rise-4">
+          <section className="glass card-pad" data-reveal>
             <div className="flex items-center justify-between gap-2">
               <p className="kicker">Shelf spotlight</p>
               <Link href="/products" className="text-[0.76rem] font-semibold" style={{ color: "var(--accent-deep)", textDecoration: "none" }}>
@@ -624,7 +630,7 @@ export default function TodayPage() {
           </section>
 
           {/* Manifesto / free sticker */}
-          <section className="glass-tint relative overflow-hidden p-5 rise rise-4">
+          <section className="glass-tint relative overflow-hidden p-5" data-reveal>
             <div className="pointer-events-none absolute -bottom-10 -right-8 h-36 w-36 rounded-full opacity-40" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)" }} />
             <div className="flex items-start justify-between gap-3">
               <div>

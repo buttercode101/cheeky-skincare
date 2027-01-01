@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Brand, ThemeToggle, Toasts } from "./ui";
+import MotionFX from "./MotionFX";
 
 const DOCK_LEFT = [
   { href: "/", label: "Today", icon: House },
@@ -31,6 +32,60 @@ function isActive(pathname: string, href: string): boolean {
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
+  const dockRef = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState({ x: 0, w: 0, ready: false, fab: false });
+  const [scrolled, setScrolled] = useState(false);
+
+  // Slide the active glass pill under the current dock item.
+  useEffect(() => {
+    const dock = dockRef.current;
+    if (!dock) return;
+    const measure = () => {
+      const fabActive = isActive(pathname, "/scan") && pathname === "/scan";
+      const active = dock.querySelector<HTMLElement>('.dock-item[data-active="true"]');
+      if (fabActive || !active) {
+        setPill((p) => ({ ...p, fab: fabActive, ready: true }));
+        return;
+      }
+      const dr = dock.getBoundingClientRect();
+      const ar = active.getBoundingClientRect();
+      setPill({
+        x: ar.left - dr.left - dock.clientLeft,
+        w: ar.width,
+        ready: true,
+        fab: false,
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(dock);
+    window.addEventListener("resize", measure);
+    let alive = true;
+    document.fonts?.ready.then(() => { if (alive) measure(); }).catch(() => undefined);
+    return () => {
+      alive = false;
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [pathname]);
+
+  // Elevate the glass topbar once content scrolls beneath it.
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        setScrolled(window.scrollY > 10);
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
@@ -51,8 +106,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
+      <MotionFX />
       <div className="page-wrap">
-        <header className="topbar-glass glass">
+        <header className={`topbar-glass glass${scrolled ? " is-scrolled" : ""}`}>
+          <span key={pathname} className="route-sweep" aria-hidden="true" />
           <Link href="/" aria-label="Cheeky home" className="flex items-center">
             <Brand />
           </Link>
@@ -73,15 +130,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
         </header>
-        <main id="main" className="app-main" style={{ paddingTop: 0 }}>
-          <div key={pathname} className="rise">
+        <main id="main" className="app-main" style={{ paddingTop: 0 }} tabIndex={-1}>
+          <div key={pathname} className="page-enter">
             {children}
           </div>
         </main>
       </div>
 
       <nav className="dock-wrap" aria-label="Primary">
-        <div className="dock">
+        <div
+          className="dock"
+          ref={dockRef}
+          data-pill-ready={pill.ready ? "true" : undefined}
+          data-fab-active={pill.fab ? "true" : undefined}
+        >
+          <span
+            className="dock-indicator"
+            aria-hidden="true"
+            style={{ "--pill-x": `${pill.x}px`, "--pill-w": `${pill.w}px` } as React.CSSProperties}
+          />
           {DOCK_LEFT.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item.href);

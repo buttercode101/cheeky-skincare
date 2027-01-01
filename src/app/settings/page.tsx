@@ -256,7 +256,7 @@ export default function SettingsPage() {
         {/* ── Main column ─────────────────────────────────────────────── */}
         <div className="space-y-4 lg:col-span-8">
           {/* Profile */}
-          <section className="glass card-pad">
+          <section className="glass card-pad" data-reveal>
             <SectionTitle
               title="Skin profile"
               sub="Optional, stored only on this device. It tailors ingredient flags and templates."
@@ -289,7 +289,7 @@ export default function SettingsPage() {
           </section>
 
           {/* Appearance */}
-          <section className="glass card-pad">
+          <section className="glass card-pad" data-reveal>
             <SectionTitle title="Appearance" sub="Dark is the default because it's easier on the eyes at 11pm when you remember your routine." />
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Theme">
               {(
@@ -328,7 +328,7 @@ export default function SettingsPage() {
           </section>
 
           {/* Sync */}
-          <section className="glass card-pad">
+          <section className="glass card-pad" data-reveal>
             <SectionTitle
               title={
                 <span className="inline-flex items-center gap-2">
@@ -392,10 +392,9 @@ export default function SettingsPage() {
                       />
                       <button
                         type="button"
-                        className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full"
+                        className="sync-eye"
                         onClick={() => setShowKey((v) => !v)}
                         aria-label={showKey ? "Hide sync key" : "Show sync key"}
-                        style={{ background: "var(--chip)" }}
                       >
                         {showKey ? <EyeOff size={15} /> : <Eye size={15} />}
                       </button>
@@ -503,7 +502,7 @@ export default function SettingsPage() {
           </section>
 
           {/* Danger zone */}
-          <section className="glass card-pad" style={{ borderColor: resetStep > 0 ? "color-mix(in srgb, var(--danger) 45%, transparent)" : undefined }}>
+          <section className="glass card-pad" data-reveal style={{ borderColor: resetStep > 0 ? "color-mix(in srgb, var(--danger) 45%, transparent)" : undefined }}>
             <SectionTitle
               title={<span className="inline-flex items-center gap-2"><Trash2 size={19} style={{ color: "var(--danger)" }} /> Erase local data</span>}
               sub="Deletes your photos, products, routine, logs, moods and profile from this browser. Irreversible — export a backup first if you might want it back."
@@ -533,7 +532,7 @@ export default function SettingsPage() {
         {/* ── Sidebar ─────────────────────────────────────────────────── */}
         <aside className="space-y-4 lg:col-span-4">
           {/* Storage */}
-          <section className="glass-tint p-5">
+          <section className="glass-tint p-5" data-reveal>
             <div className="flex items-center gap-2.5">
               <span className="grid h-10 w-10 flex-none place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
                 <HardDrive size={19} style={{ color: "var(--accent)" }} />
@@ -588,7 +587,7 @@ export default function SettingsPage() {
           </section>
 
           {/* Backup */}
-          <section className="glass card-pad">
+          <section className="glass card-pad" data-reveal>
             <SectionTitle title="Backup & restore" sub="Your data shouldn't be trapped. Ever." />
             <div className="space-y-2">
               <button type="button" className="link-row w-full text-left" onClick={doBackup} disabled={backupBusy}>
@@ -622,7 +621,7 @@ export default function SettingsPage() {
           </section>
 
           {/* Reminders shortcut */}
-          <section className="glass card-pad">
+          <section className="glass card-pad" data-reveal>
             <div className="flex items-start gap-3">
               <span className="grid h-10 w-10 flex-none place-items-center rounded-2xl" style={{ background: "color-mix(in srgb, var(--lemon) 22%, transparent)", color: "var(--warn)" }}>
                 <BellRing size={19} />
@@ -640,7 +639,7 @@ export default function SettingsPage() {
           </section>
 
           {/* Privacy */}
-          <section className="glass-tint p-5">
+          <section className="glass-tint p-5" data-reveal>
             <div className="flex items-center gap-2.5">
               <Sparkles size={19} style={{ color: "var(--accent)" }} />
               <h2 className="font-display text-[1.15rem] font-semibold">The short version</h2>

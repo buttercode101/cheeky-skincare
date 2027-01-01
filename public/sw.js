@@ -1,5 +1,5 @@
 /* Cheeky service worker — offline shell, never touches API/sync traffic. */
-const VERSION = "cheeky-v1";
+const VERSION = "cheeky-v2";
 const PRECACHE = [
   "/",
   "/offline.html",

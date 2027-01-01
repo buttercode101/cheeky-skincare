@@ -422,7 +422,7 @@ export default function ProductScanPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-8">
-          <section className="glass card-pad">
+          <section className="glass card-pad" data-reveal>
             {/* Tabs */}
             <div className="segment mb-4 flex w-full sm:w-auto sm:inline-flex" role="tablist" aria-label="Scan method">
               {(
@@ -760,7 +760,7 @@ export default function ProductScanPage() {
 
         {/* Side rail */}
         <aside className="space-y-4 lg:col-span-4">
-          <section className="glass card-pad">
+          <section className="glass card-pad" data-reveal>
             <p className="kicker">Pick your fighter</p>
             <h2 className="font-display mt-1.5 text-[1.25rem] font-semibold">Which scan should I use?</h2>
             <div className="mt-3 space-y-3.5">
@@ -782,7 +782,7 @@ export default function ProductScanPage() {
             </div>
           </section>
 
-          <section className="glass-tint p-5">
+          <section className="glass-tint p-5" data-reveal>
             <div className="flex items-center gap-2.5">
               <span className="grid h-9 w-9 place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
                 <Lock size={17} />

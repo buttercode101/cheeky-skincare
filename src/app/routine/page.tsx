@@ -281,7 +281,7 @@ export default function RoutinePage() {
 
       {!hasSteps ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <section className="glass card-pad relative overflow-hidden lg:col-span-8">
+          <section data-reveal className="glass card-pad relative overflow-hidden lg:col-span-8">
             <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full opacity-60" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)" }} />
             <EmptyState
               icon={<ListChecks size={27} />}
@@ -320,7 +320,7 @@ export default function RoutinePage() {
           </section>
 
           <aside className="space-y-4 lg:col-span-4">
-            <section className="glass-tint p-5">
+            <section data-reveal className="glass-tint p-5">
               <p className="kicker">The whole philosophy</p>
               <h2 className="font-display mt-1.5 text-[1.3rem] font-semibold leading-tight">Boring beats 10-step. Every time.</h2>
               <ul className="mt-3 space-y-2.5 text-[0.85rem] leading-relaxed">
@@ -348,7 +348,7 @@ export default function RoutinePage() {
           {/* ── Main column ─────────────────────────────────────────────── */}
           <div className="space-y-4 lg:col-span-8">
             {/* Today's checklist */}
-            <section className="glass card-pad relative overflow-hidden">
+            <section data-reveal className="glass card-pad relative overflow-hidden">
               <Confetti fire={fire} />
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -466,7 +466,7 @@ export default function RoutinePage() {
             </section>
 
             {/* Clash checks */}
-            <section className="glass card-pad">
+            <section data-reveal className="glass card-pad">
               <SectionTitle
                 title="Clash checks & smart tips"
                 sub="Read from the ingredients in the products linked to your steps. Unlinked steps are guessed from their names — link a shelf product for a sharper read."
@@ -600,7 +600,7 @@ export default function RoutinePage() {
           {/* ── Sidebar ─────────────────────────────────────────────────── */}
           <aside className="space-y-4 lg:col-span-4">
             {/* Stats */}
-            <section className="glass card-pad">
+            <section data-reveal className="glass card-pad">
               <p className="kicker">Consistency</p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <Stat label="Current streak" value={`${streak} day${streak === 1 ? "" : "s"}`} sub={streak === 0 ? "Tick a step to start" : streak >= 7 ? "Genuinely impressive" : "Gentle momentum"} icon={<Sparkles size={13} />} accent="var(--accent)" />
@@ -612,7 +612,7 @@ export default function RoutinePage() {
             </section>
 
             {/* Reminders */}
-            <section className="glass-tint p-5">
+            <section data-reveal className="glass-tint p-5">
               <div className="flex items-center gap-2.5">
                 <span className="grid h-10 w-10 flex-none place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
                   <BellRing size={19} style={{ color: "var(--accent)" }} />
@@ -663,7 +663,7 @@ export default function RoutinePage() {
             </section>
 
             {/* Product shelf link */}
-            <section className="glass card-pad">
+            <section data-reveal className="glass card-pad">
               <p className="kicker">Smarter clash checks</p>
               <p className="muted mt-1.5 text-[0.85rem] leading-relaxed">
                 Steps linked to products on your shelf get real ingredient-level clash checks (like retinoid + acid warnings). Unlinked steps are inferred from their names.

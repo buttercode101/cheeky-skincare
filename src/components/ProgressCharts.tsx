@@ -90,7 +90,8 @@ export function BeforeAfter({ photos }: { photos: PhotoEntry[] }) {
     <div>
       <div
         ref={frameRef}
-        className="relative aspect-[4/3] w-full cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[26px] sm:aspect-[16/10]"
+        className="compare-frame relative aspect-[4/3] w-full cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[26px] sm:aspect-[16/10]"
+        data-dragging={dragging ? "true" : undefined}
         style={{ background: "#0a0a0c", border: "1px solid var(--glass-border)" }}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
@@ -134,8 +135,8 @@ export function BeforeAfter({ photos }: { photos: PhotoEntry[] }) {
         <div className="pointer-events-none absolute inset-y-0 z-10" style={{ left: `${pct}%` }}>
           <div className="absolute inset-y-0 -left-px w-[2px] bg-white/90 shadow-[0_0_14px_rgba(255,255,255,0.75)]" />
           <div
-            className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[#141416] shadow-xl transition-transform"
-            style={{ background: "rgba(255,255,255,0.95)", border: "2px solid rgba(255,255,255,0.9)", transform: dragging ? "translate(-50%, -50%) scale(1.1)" : undefined }}
+            className="compare-handle absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[#141416] shadow-xl transition-transform"
+            style={{ background: "rgba(255,255,255,0.95)", border: "2px solid rgba(255,255,255,0.9)", transform: dragging ? "translate(-50%, -50%) scale(1.12)" : undefined }}
           >
             <ChevronsLeftRight size={19} strokeWidth={2.4} />
           </div>
@@ -248,11 +249,31 @@ export function TrendChart({ photos, metric }: { photos: PhotoEntry[]; metric: T
             </text>
           </g>
         ))}
-        {asc.length > 1 && <path d={areaPath} fill={`url(#area-${id})`} />}
-        {asc.length > 1 && <path d={linePath} fill="none" stroke={meta.color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />}
+        {asc.length > 1 && <path d={areaPath} fill={`url(#area-${id})`} className="trend-area" />}
+        {asc.length > 1 && (
+          <path
+            d={linePath}
+            fill="none"
+            stroke={meta.color}
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            pathLength={1}
+            className="trend-line"
+          />
+        )}
         {pts.map(([px, py], i) => (
           <g key={asc[i].id}>
-            <circle cx={px} cy={py} r={asc.length > 24 ? 3.5 : 5.5} fill="var(--bg)" stroke={meta.color} strokeWidth="3">
+            <circle
+              cx={px}
+              cy={py}
+              r={asc.length > 24 ? 3.5 : 5.5}
+              fill="var(--bg)"
+              stroke={meta.color}
+              strokeWidth="3"
+              className="trend-dot"
+              style={{ "--i": i } as React.CSSProperties}
+            >
               <title>{`${formatShort(asc[i].dateKey)}: ${values[i]}`}</title>
             </circle>
             {i % labelEvery === 0 || i === asc.length - 1 ? (
@@ -312,8 +333,12 @@ export function ConsistencyHeatmap({ days }: { days: DayAdherence[] }) {
                 return (
                   <span
                     key={d.dateKey}
-                    className="relative block h-[15px] rounded-[5px] sm:h-[18px]"
-                    style={{ background, boxShadow: isToday ? "0 0 0 1.5px var(--ink)" : "inset 0 0 0 1px var(--chip-border)" }}
+                    className="heat-cell relative block h-[15px] rounded-[5px] sm:h-[18px]"
+                    style={{
+                      background,
+                      boxShadow: isToday ? "0 0 0 1.5px var(--ink)" : "inset 0 0 0 1px var(--chip-border)",
+                      "--i": wi * 7 + di,
+                    } as React.CSSProperties}
                     title={title}
                     aria-label={title}
                     role="img"

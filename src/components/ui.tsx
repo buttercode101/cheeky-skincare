@@ -23,6 +23,8 @@ export function Aurora() {
       <div className="aurora__blob aurora__blob--2" />
       <div className="aurora__blob aurora__blob--3" />
       <div className="aurora__blob aurora__blob--4" />
+      <div className="aurora__ribbon aurora__ribbon--a" />
+      <div className="aurora__ribbon aurora__ribbon--b" />
       <div className="aurora__veil" />
       <div className="aurora__grain" />
     </div>
@@ -121,34 +123,173 @@ export function Sheet({
   labelledBy?: string;
 }) {
   const [mounted, setMounted] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const [skipAnim, setSkipAnim] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const restoreRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+  const timerRef = useRef<number | null>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
   const titleId = useId();
+  const descId = useId();
   useEffect(() => setMounted(true), []);
+
+  // Keep mounted briefly after closing so the exit animation can finish.
+  useEffect(() => {
+    if (open) {
+      wasOpenRef.current = true;
+      if (timerRef.current) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      setClosing(false);
+      setEntered(false);
+      setSkipAnim(false);
+      return;
+    }
+    if (!wasOpenRef.current) return;
+    wasOpenRef.current = false;
+    setClosing(true);
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      setClosing(false);
+      setSkipAnim(false);
+      const target = restoreRef.current;
+      restoreRef.current = null;
+      // Only restore focus if another dialog hasn't taken over in the meantime.
+      const active = document.activeElement;
+      const anotherDialogOpen = !!(active && active.closest?.(".sheet-panel"));
+      if (target && target.isConnected && !anotherDialogOpen) {
+        target.focus({ preventScroll: true });
+      }
+    }, 240);
+    return () => {
+      if (timerRef.current) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [open]);
+
+  // Scroll lock, initial focus, focus trap, Escape.
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    restoreRef.current = (document.activeElement as HTMLElement) || null;
+    const body = document.body;
+    const prevOverflow = body.style.overflow;
+    const prevPad = body.style.paddingRight;
+    const sw = window.innerWidth - document.documentElement.clientWidth;
+    body.style.overflow = "hidden";
+    if (sw > 0) body.style.paddingRight = `${sw}px`;
+
+    const focusTimer = window.setTimeout(() => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      const first = panel.querySelector<HTMLElement>(
+        '[data-autofocus], input:not([type=hidden]):not([type=file]), textarea, select, button:not([data-sheet-close])',
+      );
+      (first || panel).focus({ preventScroll: true });
+    }, 60);
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const panel = panelRef.current;
+      if (!panel) return;
+      const nodes = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.getClientRects().length > 0);
+      if (nodes.length === 0) {
+        e.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (active === first || !panel.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !panel.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
-    const t = window.setTimeout(() => {
-      const focusable = panelRef.current?.querySelector<HTMLElement>(
-        "input:not([type=hidden]), textarea, select, button:not([data-sheet-close])",
-      );
-      focusable?.focus({ preventScroll: true });
-    }, 60);
     return () => {
-      document.body.style.overflow = prev;
+      window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", onKey);
-      window.clearTimeout(t);
+      body.style.overflow = prevOverflow;
+      body.style.paddingRight = prevPad;
     };
-  }, [open, onClose]);
+  }, [open]);
 
-  if (!mounted || !open) return null;
+  // Swipe-down-to-dismiss on the mobile grabber
+  const drag = useRef({ active: false, startY: 0, dy: 0, pid: 0 });
+  const onGripDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    drag.current = { active: true, startY: e.clientY, dy: 0, pid: e.pointerId };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    panel.style.transition = "none";
+  };
+  const onGripMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const panel = panelRef.current;
+    if (!panel || !drag.current.active) return;
+    const dy = Math.max(0, e.clientY - drag.current.startY);
+    drag.current.dy = dy;
+    panel.style.transform = `translateY(${dy}px)`;
+    panel.style.opacity = String(Math.max(0.55, 1 - dy / 420));
+  };
+  const endGripDrag = () => {
+    const panel = panelRef.current;
+    if (!panel || !drag.current.active) return;
+    drag.current.active = false;
+    const dy = drag.current.dy;
+    if (dy > 96) {
+      setSkipAnim(true);
+      panel.style.transition = "transform .18s cubic-bezier(.4,0,1,1), opacity .16s ease";
+      panel.style.transform = "translateY(110%)";
+      panel.style.opacity = "0";
+      window.setTimeout(() => {
+        onCloseRef.current();
+        window.setTimeout(() => {
+          if (panelRef.current) {
+            panelRef.current.style.transition = "";
+            panelRef.current.style.transform = "";
+            panelRef.current.style.opacity = "";
+          }
+        }, 280);
+      }, 140);
+    } else {
+      panel.style.transition = "transform .4s cubic-bezier(0.34, 1.32, 0.44, 1), opacity 0.2s";
+      panel.style.transform = "";
+      panel.style.opacity = "";
+      window.setTimeout(() => {
+        if (panelRef.current) panelRef.current.style.transition = "";
+      }, 420);
+    }
+  };
+
+  if (!mounted || (!open && !closing)) return null;
   return createPortal(
     <div
       className="sheet-backdrop"
+      data-closing={closing ? "true" : undefined}
+      data-skip-anim={skipAnim ? "true" : undefined}
+      aria-hidden={closing ? "true" : undefined}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -156,13 +297,26 @@ export function Sheet({
     >
       <div
         ref={panelRef}
-        className="sheet-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={title ? labelledBy || titleId : undefined}
+        className={`sheet-panel${entered ? " is-entered" : ""}`}
+        role={closing ? undefined : "dialog"}
+        aria-modal={closing ? undefined : true}
+        aria-label={closing ? undefined : title ? undefined : "Dialog"}
+        aria-labelledby={closing ? undefined : title ? labelledBy || titleId : undefined}
+        aria-describedby={closing ? undefined : subtitle ? descId : undefined}
+        tabIndex={-1}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget && !closing) setEntered(true);
+        }}
         style={{ maxWidth }}
       >
-        <div className="sheet-grip" />
+        <div
+          className="sheet-grip"
+          aria-hidden="true"
+          onPointerDown={onGripDown}
+          onPointerMove={onGripMove}
+          onPointerUp={endGripDrag}
+          onPointerCancel={endGripDrag}
+        />
         {(title || subtitle) && (
           <div className="mb-4 flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -171,7 +325,11 @@ export function Sheet({
                   {title}
                 </h2>
               )}
-              {subtitle && <p className="muted mt-1 text-sm leading-relaxed">{subtitle}</p>}
+              {subtitle && (
+                <p id={descId} className="muted mt-1 text-sm leading-relaxed">
+                  {subtitle}
+                </p>
+              )}
             </div>
             <button
               type="button"
@@ -277,10 +435,27 @@ export function ScoreRing({
   const c = 2 * Math.PI * r;
   const clamped = Math.max(0, Math.min(100, value));
   const [shown, setShown] = useState(0);
+  const [display, setDisplay] = useState(0);
   useEffect(() => {
-    const t = window.setTimeout(() => setShown(clamped), 80);
-    return () => window.clearTimeout(t);
-  }, [clamped]);
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || size < 80) {
+      setShown(clamped);
+      setDisplay(clamped);
+      return;
+    }
+    setShown(clamped);
+    let raf = 0;
+    const start = performance.now();
+    const dur = 950;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / dur);
+      const e = 1 - Math.pow(1 - t, 3);
+      setDisplay(Math.round(clamped * e));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [clamped, size]);
   const col = color || scoreColor(value);
   return (
     <div className="relative inline-grid place-items-center flex-none" style={{ width: size, height: size }}>
@@ -307,8 +482,8 @@ export function ScoreRing({
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center leading-none">
         <div>
-          <div className="font-display tnum font-semibold" style={{ fontSize: size * 0.3 }}>
-            {Math.round(value)}
+          <div className="font-display tnum font-semibold whitespace-nowrap" style={{ fontSize: size * 0.3 }}>
+            {size < 80 ? Math.round(value) : display}
           </div>
           {label && (
             <div className="mt-0.5 font-semibold uppercase tracking-[0.12em]" style={{ fontSize: Math.max(8, size * 0.075), color: "var(--muted)" }}>
@@ -557,7 +732,7 @@ export function Sparkline({ values, width = 120, height = 34, color = "var(--min
   if (!path) return null;
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-      <path d={path} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={path} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="trend-line" />
     </svg>
   );
 }

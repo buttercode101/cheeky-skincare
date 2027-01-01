@@ -150,7 +150,7 @@ export default function ProductsPage() {
       </div>
 
       {/* Search */}
-      <section className="glass card-pad">
+      <section className="glass card-pad" data-reveal>
         <div className="relative">
           <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" style={{ color: "var(--faint)" }} />
           <input
@@ -268,7 +268,7 @@ export default function ProductsPage() {
       </section>
 
       {/* Shelf */}
-      <section className="mt-5">
+      <section className="mt-5" data-reveal>
         <SectionTitle
           title={
             <>
@@ -348,7 +348,7 @@ export default function ProductsPage() {
       </section>
 
       {shelf.length > 0 && (
-        <section className="glass-tint mt-5 flex flex-wrap items-center justify-between gap-4 p-5">
+        <section className="glass-tint mt-5 flex flex-wrap items-center justify-between gap-4 p-5" data-reveal>
           <div className="flex items-center gap-3">
             <span className="grid h-11 w-11 flex-none place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
               <Camera size={20} style={{ color: "var(--accent)" }} />

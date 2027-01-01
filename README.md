@@ -70,8 +70,11 @@ The interface is **dark-first liquid glass**:
 - Aurora mesh background, frosted panels with 1 px inner highlights and large radii.
 - Floating glass pill dock with a centre Scan call-to-action.
 - Bricolage Grotesque display + Instrument Sans body.
-- Playful micro-interactions: springy checkmarks, confetti, peel-to-reveal sticker, eclipse theme toggle, draggable before/after slider.
-- Full light mode (warm daylight, not a lazy inversion), `prefers-reduced-motion` respected, mobile-first from 320 px up.
+- Playful micro-interactions: springy checkmarks, confetti, peel-to-reveal sticker, eclipse theme toggle, draggable before/after slider, button sheen + tactile ripples, sliding glass dock pill.
+- A pure-CSS **3D liquid "skin orb"** centrepiece: layered gradients, orbiting rings, pointer parallax and idle motion — no WebGL, no raster images, no layout shift.
+- Motion system: pointer-tracked glass spotlight, gentle 3D card tilt, scroll-reveal choreography (JS-gated so content never hides without JS), count-up scores, drawn trend lines, staggered heatmaps — all transform/opacity based and fully disabled under `prefers-reduced-motion`.
+- Full light mode (warm daylight, not a lazy inversion), `prefers-reduced-transparency` / `prefers-contrast` fallbacks, 44 px coarse-pointer targets, 16 px mobile inputs (no iOS zoom), mobile-first from 320 px up.
+- Hardened: focus-trapped sheets with focus restore and swipe-to-dismiss, route error boundaries + friendly 404, service-worker cache versioning, security headers (nosniff, HSTS, COOP, frame deny, permissions policy).
 
 ---
 

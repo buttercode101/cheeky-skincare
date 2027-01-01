@@ -267,7 +267,7 @@ export default function ProgressPage() {
         {/* ── Main column ─────────────────────────────────────────────── */}
         <div className="space-y-4 lg:col-span-8">
           {/* Before/after */}
-          <section className="glass card-pad">
+          <section className="glass card-pad" data-reveal>
             <SectionTitle
               title="Before & after"
               sub={photos.length >= 2 ? "Drag the handle. Same light and angle make the comparison fair." : "Your comparison canvas — ready when you are."}
@@ -290,7 +290,7 @@ export default function ProgressPage() {
           </section>
 
           {/* Trend chart */}
-          <section className="glass card-pad">
+          <section className="glass card-pad" data-reveal>
             <SectionTitle
               title="Your trend line"
               sub={photos.length >= 2 ? "Visual estimates over time. Keep the lighting similar to keep the line honest." : "Log a couple of check-ins and a trend line appears here."}
@@ -341,7 +341,7 @@ export default function ProgressPage() {
           </section>
 
           {/* Timeline */}
-          <section className="glass card-pad">
+          <section className="glass card-pad" data-reveal>
             <SectionTitle
               title="Check-in timeline"
               sub="Tap a photo for the full breakdown. Delete anything you'd rather not keep."
@@ -417,7 +417,7 @@ export default function ProgressPage() {
         {/* ── Sidebar ─────────────────────────────────────────────────── */}
         <aside className="space-y-4 lg:col-span-4">
           {/* Insights */}
-          <section className="glass-tint p-5">
+          <section className="glass-tint p-5" data-reveal>
             <div className="flex items-center gap-2">
               <span className="grid h-9 w-9 place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
                 <Lightbulb size={17} style={{ color: "var(--lemon)" }} />
@@ -439,7 +439,7 @@ export default function ProgressPage() {
           </section>
 
           {/* Consistency heatmap */}
-          <section className="glass card-pad">
+          <section className="glass card-pad" data-reveal>
             <SectionTitle title="Routine rhythm" sub="Last 12 weeks. The calendar remembers even when you don't." />
             <ConsistencyHeatmap days={heatDays} />
           </section>

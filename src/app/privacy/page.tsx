@@ -82,7 +82,7 @@ export default function PrivacyPage() {
       </div>
 
       {/* Manifesto */}
-      <section className="glass-tint relative overflow-hidden p-6 sm:p-8">
+      <section className="glass-tint relative overflow-hidden p-6 sm:p-8" data-reveal>
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full opacity-50" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)" }} />
         <div className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full opacity-40" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--ink) 7%, transparent), transparent 70%)" }} />
         <div className="relative max-w-3xl">
@@ -110,7 +110,7 @@ export default function PrivacyPage() {
       {/* Detail cards */}
       <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
         {CARDS.map((card) => (
-          <section key={card.title} className="glass card-pad">
+          <section key={card.title} className="glass card-pad" data-reveal>
             <div className="flex items-center gap-3">
               <span className="grid h-10 w-10 flex-none place-items-center rounded-2xl" style={{ background: "color-mix(in srgb, " + card.tone + " 16%, transparent)", color: card.tone }}>
                 {card.icon}
@@ -130,7 +130,7 @@ export default function PrivacyPage() {
       </div>
 
       {/* Data flow table */}
-      <section className="glass card-pad mt-5">
+      <section className="glass card-pad mt-5" data-reveal>
         <div className="flex items-center gap-2.5">
           <span className="grid h-10 w-10 flex-none place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
             <Eye size={19} style={{ color: "var(--lemon)" }} />
@@ -178,7 +178,7 @@ export default function PrivacyPage() {
 
       {/* Limits + honest notes */}
       <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <section className="glass card-pad">
+        <section className="glass card-pad" data-reveal>
           <h2 className="font-display flex items-center gap-2 text-[1.2rem] font-semibold">
             <Sparkles size={18} style={{ color: "var(--accent)" }} /> The honest fine print
           </h2>
@@ -189,7 +189,7 @@ export default function PrivacyPage() {
             <li className="flex gap-2.5"><span className="mt-[8px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: "var(--accent)" }} /> <span><strong>Not medicine.</strong> Visual scores and ingredient flags are educational estimates, not a diagnosis or prescription. See a professional for persistent concerns.</span></li>
           </ul>
         </section>
-        <section className="glass card-pad">
+        <section className="glass card-pad" data-reveal>
           <h2 className="font-display flex items-center gap-2 text-[1.2rem] font-semibold">
             <Database size={18} style={{ color: "var(--violet)" }} /> Your controls
           </h2>
