@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Bell,
   BellRing,
@@ -229,7 +230,7 @@ export default function RoutinePage() {
                     <p className="muted mt-0.5 text-[0.82rem] leading-snug">{t.tagline}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {t.steps.map((s, i) => (
-                        <span key={i} className="chip !py-0.5 !text-[0.66rem]">
+                        <span key={i} className="chip !py-0.5 !text-[0.7rem]">
                           {s.period} · {s.name}
                         </span>
                       ))}
@@ -285,7 +286,7 @@ export default function RoutinePage() {
             <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full opacity-60" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)" }} />
             <EmptyState
               icon={<ListChecks size={27} />}
-              title="Routine&apos;s a blank canvas"
+              title="Routine’s a blank canvas"
               body="Two steps and a dream is a real routine. Pick a starter template, or add your own morning and evening steps one by one. You can link steps to products on your shelf for smarter clash checks."
               action={
                 <div className="flex flex-wrap justify-center gap-2">
@@ -557,7 +558,7 @@ export default function RoutinePage() {
                             <span className="min-w-0 flex-1">
                               <span className="flex flex-wrap items-center gap-1.5">
                                 <span className="text-[0.92rem] font-bold leading-tight">{s.name}</span>
-                                <span className="chip !py-0.5 !text-[0.64rem]">{STEP_META[s.category].label}</span>
+                                <span className="chip !py-0.5 !text-[0.68rem]">{STEP_META[s.category].label}</span>
                               </span>
                               <span className="muted mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.76rem]">
                                 <span className="inline-flex items-center gap-1">
@@ -668,9 +669,9 @@ export default function RoutinePage() {
               <p className="muted mt-1.5 text-[0.85rem] leading-relaxed">
                 Steps linked to products on your shelf get real ingredient-level clash checks (like retinoid + acid warnings). Unlinked steps are inferred from their names.
               </p>
-              <a href="/products" className="btn btn-ghost btn-sm mt-3">
+              <Link href="/products" className="btn btn-ghost btn-sm mt-3">
                 Manage shelf <ChevronRight size={14} />
-              </a>
+              </Link>
             </section>
 
             <div className="glass-flat flex items-start gap-2.5 px-4 py-3 text-[0.78rem] leading-relaxed" style={{ color: "var(--muted)" }}>

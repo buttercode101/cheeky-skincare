@@ -243,11 +243,11 @@ export default function ProductsPage() {
                         >
                           <ScoreRing value={a.score} size={52} stroke={5.5} color={scoreColor(a.score)} />
                           <span className="min-w-0 flex-1">
-                            <span className="faint block text-[0.68rem] font-bold uppercase tracking-[0.1em]">{c.brand}</span>
+                            <span className="faint block text-[0.7rem] font-bold uppercase tracking-[0.1em]">{c.brand}</span>
                             <span className="font-display block truncate text-[0.98rem] font-semibold leading-tight">{c.name}</span>
                             <span className="mt-1 flex flex-wrap items-center gap-1.5">
-                              <span className="chip !py-0.5 !text-[0.64rem]">{CATEGORY_LABELS[c.category] || "Product"}</span>
-                              <span className="faint text-[0.68rem]">{c.source === "seed" ? "Offline catalogue" : "Open Beauty Facts"}</span>
+                              <span className="chip !py-0.5 !text-[0.68rem]">{CATEGORY_LABELS[c.category] || "Product"}</span>
+                              <span className="faint text-[0.7rem]">{c.source === "seed" ? "Offline catalogue" : "Open Beauty Facts"}</span>
                             </span>
                           </span>
                           <ArrowRight size={16} className="flex-none" style={{ color: "var(--faint)" }} />
@@ -281,7 +281,7 @@ export default function ProductsPage() {
           <div className="glass">
             <EmptyState
               icon={<FlaskConical size={26} />}
-              title="Shelf&apos;s empty. Let&apos;s fix that."
+              title="Shelf’s empty. Let’s fix that."
               body="Scan the barcode on the back of a product, snap its ingredient label, or search by name. Saved products stay on this device and can be linked to routine steps for clash checks."
               action={
                 <div className="flex flex-wrap justify-center gap-2">
@@ -320,14 +320,14 @@ export default function ProductsPage() {
                       </span>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="faint truncate text-[0.68rem] font-bold uppercase tracking-[0.1em]">{p.brand}</p>
+                      <p className="faint truncate text-[0.7rem] font-bold uppercase tracking-[0.1em]">{p.brand}</p>
                       <h3 className="font-display line-clamp-2 text-[1.06rem] font-semibold leading-tight">{p.name}</h3>
                     </div>
                     <ScoreRing value={a.score} size={58} stroke={6} color={scoreColor(a.score)} />
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
                     <TonePill tone={a.verdict.tone}>{a.verdict.label}</TonePill>
-                    <span className="chip !py-0.5 !text-[0.66rem]">{CATEGORY_LABELS[p.category]}</span>
+                    <span className="chip !py-0.5 !text-[0.7rem]">{CATEGORY_LABELS[p.category]}</span>
                   </div>
                   {a.flags.filter((f) => f.tone === "caution").length > 0 && (
                     <p className="muted mt-2 text-[0.76rem] leading-snug">

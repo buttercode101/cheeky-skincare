@@ -244,7 +244,7 @@ export function TrendChart({ photos, metric }: { photos: PhotoEntry[]; metric: T
         {ticks.map((t) => (
           <g key={t}>
             <line x1={padL} x2={W - padR} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeDasharray="3 5" />
-            <text x={padL - 8} y={y(t) + 3.5} textAnchor="end" fontSize="10" fill="var(--faint)">
+            <text x={padL - 8} y={y(t) + 3.5} textAnchor="end" fontSize="11" fill="var(--faint)">
               {Math.round(t)}
             </text>
           </g>
@@ -277,7 +277,7 @@ export function TrendChart({ photos, metric }: { photos: PhotoEntry[]; metric: T
               <title>{`${formatShort(asc[i].dateKey)}: ${values[i]}`}</title>
             </circle>
             {i % labelEvery === 0 || i === asc.length - 1 ? (
-              <text x={px} y={H - 10} textAnchor={i === 0 ? "start" : i === asc.length - 1 && asc.length > 1 ? "end" : "middle"} fontSize="10" fill="var(--faint)">
+              <text x={px} y={H - 10} textAnchor={i === 0 ? "start" : i === asc.length - 1 && asc.length > 1 ? "end" : "middle"} fontSize="11" fill="var(--faint)">
                 {formatShort(asc[i].dateKey)}
               </text>
             ) : null}
@@ -308,7 +308,7 @@ export function ConsistencyHeatmap({ days }: { days: DayAdherence[] }) {
   return (
     <div>
       <div className="flex gap-2">
-        <div className="grid grid-rows-7 gap-[4px] pr-0.5 text-[0.58rem] font-semibold" style={{ color: "var(--faint)" }}>
+        <div className="grid grid-rows-7 gap-[4px] pr-0.5 text-[0.68rem] font-semibold" style={{ color: "var(--faint)" }}>
           {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
             <span key={i} className="flex h-[15px] items-center leading-none sm:h-[18px]">
               {i % 2 === 1 ? d : ""}

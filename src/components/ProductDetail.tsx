@@ -202,7 +202,7 @@ export default function ProductDetail({
                 <div key={h.info.id + h.raw} className="glass-flat px-3.5 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[0.88rem] font-semibold">{h.info.inci}</span>
-                    <span className="chip !py-0.5 !text-[0.68rem]">{h.info.fn}</span>
+                    <span className="chip !py-0.5 !text-[0.7rem]">{h.info.fn}</span>
                   </div>
                   <p className="muted mt-1 text-[0.8rem] leading-relaxed">{h.info.blurb}</p>
                 </div>
@@ -326,7 +326,7 @@ export default function ProductDetail({
                       title={ing.info ? `${ing.info.fn} — ${ing.info.blurb}` : "Not in our dictionary yet — we won't guess."}
                     >
                       {ing.raw}
-                      {!ing.info && <span className="faint text-[0.64rem]">· unknown</span>}
+                      {!ing.info && <span className="faint text-[0.68rem]">· unknown</span>}
                     </span>
                   );
                 })}

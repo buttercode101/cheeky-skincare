@@ -369,18 +369,18 @@ export default function ProgressPage() {
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="text-[0.88rem] font-bold">{relativeDay(p.dateKey, today)}</span>
                           <span className="faint text-[0.74rem]">{formatShort(p.dateKey)}</span>
-                          {p.analysis.confidence < 0.65 && <span className="chip !py-0.5 !text-[0.64rem]">Low confidence</span>}
+                          {p.analysis.confidence < 0.65 && <span className="chip !py-0.5 !text-[0.68rem]">Low confidence</span>}
                         </div>
                         <div className="mt-1.5 flex flex-wrap gap-1">
                           {CONCERNS.slice(0, 4).map((c) => (
-                            <span key={c.key} className="rounded-full px-2 py-0.5 text-[0.68rem] font-semibold" style={{ background: "var(--chip)", color: "var(--muted)" }} title={c.label}>
+                            <span key={c.key} className="rounded-full px-2 py-0.5 text-[0.7rem] font-semibold" style={{ background: "var(--chip)", color: "var(--muted)" }} title={c.label}>
                               {c.label} <strong style={{ color: scoreColor(p.scores[c.key]) }}>{p.scores[c.key]}</strong>
                             </span>
                           ))}
-                          <span className="rounded-full px-2 py-0.5 text-[0.68rem] font-semibold" style={{ background: "var(--chip)", color: "var(--muted)" }}>
+                          <span className="rounded-full px-2 py-0.5 text-[0.7rem] font-semibold" style={{ background: "var(--chip)", color: "var(--muted)" }}>
                             Pores <strong style={{ color: scoreColor(p.scores.pores) }}>{p.scores.pores}</strong>
                           </span>
-                          <span className="rounded-full px-2 py-0.5 text-[0.68rem] font-semibold" style={{ background: "var(--chip)", color: "var(--muted)" }}>
+                          <span className="rounded-full px-2 py-0.5 text-[0.7rem] font-semibold" style={{ background: "var(--chip)", color: "var(--muted)" }}>
                             Clear <strong style={{ color: scoreColor(p.scores.breakouts) }}>{p.scores.breakouts}</strong>
                           </span>
                         </div>
@@ -553,7 +553,7 @@ export default function ProgressPage() {
               {detailPhoto.overall >= 0 && (
                 <div className="absolute right-3 top-3 rounded-2xl px-3 py-2 text-center" style={{ background: "rgba(10,10,12,0.72)", color: "white", backdropFilter: "blur(10px)" }}>
                   <div className="font-display tnum text-2xl font-semibold leading-none">{detailPhoto.overall}</div>
-                  <div className="text-[0.6rem] font-bold uppercase tracking-[0.14em] opacity-70">overall</div>
+                  <div className="text-[0.66rem] font-bold uppercase tracking-[0.14em] opacity-70">overall</div>
                 </div>
               )}
             </div>

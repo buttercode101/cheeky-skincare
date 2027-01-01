@@ -19,12 +19,20 @@ import type { ConcernKey } from "@/lib/types";
 export function Aurora() {
   return (
     <div className="aurora" aria-hidden="true">
+      <div className="aurora__prism" />
       <div className="aurora__blob aurora__blob--1" />
       <div className="aurora__blob aurora__blob--2" />
       <div className="aurora__blob aurora__blob--3" />
       <div className="aurora__blob aurora__blob--4" />
+      <div className="aurora__blob aurora__blob--5" />
+      <div className="aurora__blob aurora__blob--6" />
       <div className="aurora__ribbon aurora__ribbon--a" />
       <div className="aurora__ribbon aurora__ribbon--b" />
+      <span className="aurora__bubble aurora__bubble--1" />
+      <span className="aurora__bubble aurora__bubble--2" />
+      <span className="aurora__bubble aurora__bubble--3" />
+      <span className="aurora__bubble aurora__bubble--4" />
+      <span className="aurora__bubble aurora__bubble--5" />
       <div className="aurora__veil" />
       <div className="aurora__grain" />
     </div>
@@ -486,7 +494,7 @@ export function ScoreRing({
             {size < 80 ? Math.round(value) : display}
           </div>
           {label && (
-            <div className="mt-0.5 font-semibold uppercase tracking-[0.12em]" style={{ fontSize: Math.max(8, size * 0.075), color: "var(--muted)" }}>
+            <div className="mt-0.5 font-semibold uppercase tracking-[0.12em]" style={{ fontSize: Math.max(10.5, size * 0.08), color: "var(--muted)" }}>
               {label}
             </div>
           )}
@@ -646,7 +654,7 @@ export function Stat({
     <div className="glass-flat px-4 py-3.5">
       <div className="flex items-center gap-2" style={{ color: accent || "var(--muted)" }}>
         {icon}
-        <span className="text-[0.68rem] font-bold uppercase tracking-[0.13em]">{label}</span>
+        <span className="text-[0.7rem] font-bold uppercase tracking-[0.13em]">{label}</span>
       </div>
       <div className="font-display tnum mt-1.5 text-[1.7rem] font-semibold leading-none">{value}</div>
       {sub && <div className="muted mt-1.5 text-[0.76rem] leading-snug">{sub}</div>}

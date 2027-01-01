@@ -431,7 +431,7 @@ export default function SettingsPage() {
 
                 <div className="mt-4">
                   <Notice tone="info">
-                    <strong>What the server can see:</strong> an opaque 40-character storage ID derived from your key, the encrypted blob, its size and rough timestamps. Not your photos, name, products, routine or notes. <Link href="/privacy" className="font-bold underline decoration-dotted underline-offset-2">Read the full privacy note</Link>.
+                    <strong>What the server can see:</strong> an opaque 40-character storage ID derived from your key, the encrypted blob, its size and rough timestamps. Not your photos, name, products, routine or notes. <Link href="/privacy" className="inline-link font-bold underline decoration-dotted underline-offset-2">Read the full privacy note</Link>.
                   </Notice>
                 </div>
               </>

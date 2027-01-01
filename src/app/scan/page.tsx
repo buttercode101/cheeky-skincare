@@ -477,7 +477,7 @@ export default function ScanPage() {
             </p>
             <p className="muted mt-2 text-[0.84rem] leading-relaxed">
               You can delete it any time from Progress. If you never enable sync, it never leaves your device. Full details on the{" "}
-              <Link href="/privacy" className="font-semibold underline decoration-dotted underline-offset-2" style={{ color: "var(--ink)" }}>
+              <Link href="/privacy" className="inline-link font-semibold underline decoration-dotted underline-offset-2" style={{ color: "var(--ink)" }}>
                 privacy page
               </Link>
               .

@@ -572,7 +572,7 @@ export default function ProductScanPage() {
                   <div className="glass-flat mt-3 flex flex-wrap items-center gap-3 p-3.5">
                     <ScoreRing value={foundAnalysis.score} size={62} stroke={6} color={scoreColor(foundAnalysis.score)} />
                     <div className="min-w-0 flex-1">
-                      <p className="faint text-[0.68rem] font-bold uppercase tracking-[0.1em]">Found · {found.brand}</p>
+                      <p className="faint text-[0.7rem] font-bold uppercase tracking-[0.1em]">Found · {found.brand}</p>
                       <p className="font-display text-[1.08rem] font-semibold leading-tight">{found.name}</p>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <TonePill tone={foundAnalysis.verdict.tone}>{foundAnalysis.verdict.label}</TonePill>

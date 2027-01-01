@@ -524,12 +524,12 @@ export default function TodayPage() {
                         "--i": week.findIndex((x) => x.dateKey === d.dateKey),
                       } as React.CSSProperties}
                     >
-                      <span className="text-[0.66rem] font-bold" style={{ color: d.ratio >= 1 ? "var(--bg)" : d.ratio > 0 ? "var(--ink)" : "var(--faint)" }}>
+                      <span className="text-[0.7rem] font-bold" style={{ color: d.ratio >= 1 ? "var(--bg)" : d.ratio > 0 ? "var(--ink)" : "var(--faint)" }}>
                         {d.done > 0 ? d.done : ""}
                       </span>
                       {d.hasPhoto && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full" style={{ background: "var(--accent)" }} />}
                     </div>
-                    <span className="text-[0.62rem] font-semibold" style={{ color: isToday ? "var(--ink)" : "var(--faint)" }}>
+                    <span className="text-[0.68rem] font-semibold" style={{ color: isToday ? "var(--ink)" : "var(--faint)" }}>
                       {dayName(d.dateKey).slice(0, 1)}
                     </span>
                   </div>
@@ -551,7 +551,7 @@ export default function TodayPage() {
               </div>
               {feelingToday && <span className="chip chip-accent">Logged</span>}
             </div>
-            <div className="mt-3 flex justify-between gap-1.5">
+            <div className="mt-3 flex justify-between gap-1 sm:gap-1.5">
               {MOODS.map((m) => {
                 const active = feelingToday?.mood === m.value;
                 const MoodIcon = MOOD_ICONS[m.value];
@@ -571,7 +571,7 @@ export default function TodayPage() {
                     <span className={`inline-flex ${active ? "pop-in" : ""}`} style={{ color: active ? "var(--accent)" : "var(--muted)" }}>
                       <MoodIcon size={22} strokeWidth={1.9} aria-hidden="true" />
                     </span>
-                    <span className="text-[0.62rem] font-semibold" style={{ color: active ? "var(--ink)" : "var(--muted)" }}>
+                    <span className="text-[0.68rem] font-semibold" style={{ color: active ? "var(--ink)" : "var(--muted)" }}>
                       {m.label}
                     </span>
                   </button>
@@ -603,7 +603,7 @@ export default function TodayPage() {
           <section className="glass card-pad" data-reveal>
             <div className="flex items-center justify-between gap-2">
               <p className="kicker">Shelf spotlight</p>
-              <Link href="/products" className="text-[0.76rem] font-semibold" style={{ color: "var(--accent-deep)", textDecoration: "none" }}>
+              <Link href="/products" className="inline-link -my-1 text-[0.78rem] font-semibold" style={{ color: "var(--accent-deep)", textDecoration: "none" }}>
                 View shelf
               </Link>
             </div>
@@ -646,7 +646,7 @@ export default function TodayPage() {
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <PeelSticker />
-              <Link href="/privacy" className="inline-flex items-center gap-1 text-[0.78rem] font-semibold" style={{ color: "var(--ink)", textDecoration: "none" }}>
+              <Link href="/privacy" className="inline-link inline-flex items-center gap-1 text-[0.78rem] font-semibold" style={{ color: "var(--ink)", textDecoration: "none" }}>
                 <ShieldCheck size={14} /> How we keep it private
               </Link>
             </div>
