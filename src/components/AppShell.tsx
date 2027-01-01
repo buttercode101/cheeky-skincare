@@ -114,7 +114,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <Brand />
           </Link>
           <div className="flex items-center gap-1.5">
-            <span className="hidden items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[0.7rem] font-semibold sm:inline-flex" style={{ background: "var(--chip)", color: "var(--muted)", border: "1px solid var(--chip-border)" }} title="Your data lives on this device">
+            <span className="hidden items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[0.72rem] font-semibold sm:inline-flex" style={{ background: "var(--chip)", color: "var(--muted)", border: "1px solid var(--chip-border)" }} title="Your data lives on this device">
               <ShieldCheck size={13} style={{ color: "var(--mint)" }} />
               On-device
             </span>

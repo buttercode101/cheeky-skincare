@@ -226,11 +226,11 @@ export default function RoutinePage() {
                     <TemplateGlyph id={t.id} size={20} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-display text-[1.08rem] font-semibold leading-tight">{t.name}</h3>
-                    <p className="muted mt-0.5 text-[0.82rem] leading-snug">{t.tagline}</p>
+                    <h3 className="font-display text-[1.05rem] font-semibold leading-tight">{t.name}</h3>
+                    <p className="muted mt-0.5 text-[0.84rem] leading-snug">{t.tagline}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {t.steps.map((s, i) => (
-                        <span key={i} className="chip !py-0.5 !text-[0.7rem]">
+                        <span key={i} className="chip !py-0.5 !text-[0.72rem]">
                           {s.period} · {s.name}
                         </span>
                       ))}
@@ -312,7 +312,7 @@ export default function RoutinePage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="font-display block text-[0.98rem] font-semibold leading-tight">{t.name}</span>
-                    <span className="muted block text-[0.76rem] leading-snug">{t.tagline}</span>
+                    <span className="muted block text-[0.78rem] leading-snug">{t.tagline}</span>
                   </span>
                   <ChevronRight size={16} className="flex-none" style={{ color: "var(--faint)" }} />
                 </button>
@@ -324,7 +324,7 @@ export default function RoutinePage() {
             <section data-reveal className="glass-tint p-5">
               <p className="kicker">The whole philosophy</p>
               <h2 className="font-display mt-1.5 text-[1.3rem] font-semibold leading-tight">Boring beats 10-step. Every time.</h2>
-              <ul className="mt-3 space-y-2.5 text-[0.85rem] leading-relaxed">
+              <ul className="mt-3 space-y-2.5 text-[0.84rem] leading-relaxed">
                 {[
                   "Cleanse, moisturise, SPF in the morning. That's already a routine.",
                   "Introduce one new active at a time, and give it 4–6 weeks.",
@@ -354,7 +354,7 @@ export default function RoutinePage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="kicker">Today · {dayName(today)}</p>
-                  <h2 className="font-display mt-1 text-[1.45rem] font-semibold tracking-tight">
+                  <h2 className="font-display mt-1 text-[1.5rem] font-semibold tracking-tight">
                     {total === 0
                       ? "Rest day. Nothing scheduled."
                       : allDone
@@ -394,7 +394,7 @@ export default function RoutinePage() {
                   <button type="button" className="btn btn-sm" onClick={() => openAdd("AM", "cleanse")}>
                     <Plus size={15} /> Add a step for every day
                   </button>
-                  <span className="faint text-[0.76rem]">Or just enjoy the night off.</span>
+                  <span className="faint text-[0.78rem]">Or just enjoy the night off.</span>
                 </div>
               ) : (
                 <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -406,7 +406,7 @@ export default function RoutinePage() {
                       return (
                         <div key={period} className="rounded-2xl px-4 py-3" style={{ background: "var(--chip)", border: "1px dashed var(--chip-border)" }}>
                           <p className="text-[0.8rem] font-bold uppercase tracking-[0.1em]">{period === "AM" ? "Morning" : "Evening"}</p>
-                          <p className="muted mt-1 text-[0.82rem]">Nothing scheduled today.</p>
+                          <p className="muted mt-1 text-[0.84rem]">Nothing scheduled today.</p>
                         </div>
                       );
                     }
@@ -417,7 +417,7 @@ export default function RoutinePage() {
                             {period === "AM" ? <Sun size={14} /> : <Moon size={14} />}
                             {period === "AM" ? "Morning" : "Evening"}
                           </span>
-                          <span className="muted tnum text-[0.74rem] font-semibold">
+                          <span className="muted tnum text-[0.78rem] font-semibold">
                             {periodDone}/{ids.length}
                           </span>
                         </div>
@@ -441,7 +441,7 @@ export default function RoutinePage() {
                                   <Check size={17} strokeWidth={3.2} />
                                 </button>
                                 <div className="min-w-0 flex-1">
-                                  <div className="truncate text-[0.88rem] font-semibold" style={{ textDecoration: isDone ? "line-through" : "none", opacity: isDone ? 0.6 : 1 }}>
+                                  <div className="truncate text-[0.9rem] font-semibold" style={{ textDecoration: isDone ? "line-through" : "none", opacity: isDone ? 0.6 : 1 }}>
                                     <span className="mr-1.5 inline-flex align-text-bottom" aria-hidden><StepGlyph category={s.category} size={15} style={{ color: "var(--muted)" }} /></span>
                                     {s.name}
                                   </div>
@@ -502,7 +502,7 @@ export default function RoutinePage() {
                       />
                       <h3 className="text-[0.9rem] font-bold leading-snug">{n.title}</h3>
                     </div>
-                    <p className="muted mt-1 pl-4 text-[0.82rem] leading-relaxed">{n.detail}</p>
+                    <p className="muted mt-1 pl-4 text-[0.84rem] leading-relaxed">{n.detail}</p>
                   </div>
                 ))}
               </div>
@@ -534,7 +534,7 @@ export default function RoutinePage() {
                   />
                   {list.length === 0 ? (
                     <div className="rounded-2xl px-4 py-6 text-center" style={{ background: "var(--chip)", border: "1px dashed var(--chip-border)" }}>
-                      <p className="text-[0.86rem] font-semibold">No {period === "AM" ? "morning" : "evening"} steps yet.</p>
+                      <p className="text-[0.84rem] font-semibold">No {period === "AM" ? "morning" : "evening"} steps yet.</p>
                       <p className="muted mt-1 text-[0.8rem]">Even one step counts. Add your first whenever you&apos;re ready.</p>
                       <button type="button" className="btn btn-sm mt-3" onClick={() => openAdd(period)}>
                         <Plus size={15} /> Add a {period === "AM" ? "morning" : "evening"} step
@@ -551,16 +551,16 @@ export default function RoutinePage() {
                             onClick={() => openEdit(s)}
                             className="glass-flat flex w-full items-center gap-3 p-3 text-left transition-transform hover:-translate-y-0.5 active:scale-[0.995]"
                           >
-                            <span className="tnum faint w-5 flex-none text-center text-[0.74rem] font-bold">{idx + 1}</span>
+                            <span className="tnum faint w-5 flex-none text-center text-[0.78rem] font-bold">{idx + 1}</span>
                             <span className="grid h-10 w-10 flex-none place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
                               <StepGlyph category={s.category} size={18} style={{ color: "var(--ink-soft)" }} />
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-[0.92rem] font-bold leading-tight">{s.name}</span>
-                                <span className="chip !py-0.5 !text-[0.68rem]">{STEP_META[s.category].label}</span>
+                                <span className="text-[0.9rem] font-bold leading-tight">{s.name}</span>
+                                <span className="chip !py-0.5 !text-[0.72rem]">{STEP_META[s.category].label}</span>
                               </span>
-                              <span className="muted mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.76rem]">
+                              <span className="muted mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.78rem]">
                                 <span className="inline-flex items-center gap-1">
                                   <RefreshCw size={11} /> {scheduleLabel(s.days)}
                                 </span>
@@ -571,7 +571,7 @@ export default function RoutinePage() {
                                 )}
                                 {linked && <span className="truncate">· {linked.brand} {linked.name}</span>}
                               </span>
-                              {s.notes && <span className="faint mt-1 block truncate text-[0.74rem]">{s.notes}</span>}
+                              {s.notes && <span className="faint mt-1 block truncate text-[0.78rem]">{s.notes}</span>}
                             </span>
                             <ChevronRight size={17} className="flex-none" style={{ color: "var(--faint)" }} />
                           </button>
@@ -607,7 +607,7 @@ export default function RoutinePage() {
                 <Stat label="Current streak" value={`${streak} day${streak === 1 ? "" : "s"}`} sub={streak === 0 ? "Tick a step to start" : streak >= 7 ? "Genuinely impressive" : "Gentle momentum"} icon={<Sparkles size={13} />} accent="var(--accent)" />
                 <Stat label="Routine steps" value={steps.length} sub={`${amSteps.length} AM · ${pmSteps.length} PM`} icon={<ListChecks size={13} />} accent="var(--violet)" />
               </div>
-              <p className="faint mt-3 text-[0.74rem] leading-relaxed">
+              <p className="faint mt-3 text-[0.78rem] leading-relaxed">
                 A day counts toward your streak when you tick at least one scheduled step. Rest days never break it, and today only adds — never subtracts.
               </p>
             </section>
@@ -620,7 +620,7 @@ export default function RoutinePage() {
                 </span>
                 <div>
                   <p className="kicker">Reminders</p>
-                  <h2 className="font-display text-[1.15rem] font-semibold leading-tight">A nudge, never a nag</h2>
+                  <h2 className="font-display text-[1.2rem] font-semibold leading-tight">A nudge, never a nag</h2>
                 </div>
               </div>
               <p className="muted mt-3 text-[0.84rem] leading-relaxed">
@@ -638,7 +638,7 @@ export default function RoutinePage() {
               {notifStatus === "unsupported" ? (
                 <p className="faint text-[0.78rem]">This browser doesn&apos;t support notifications — the calendar file above is your best bet.</p>
               ) : notifStatus === "granted" ? (
-                <div className="flex items-start gap-2.5 text-[0.82rem]">
+                <div className="flex items-start gap-2.5 text-[0.84rem]">
                   <span className="mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-full" style={{ background: "color-mix(in srgb, var(--mint) 26%, transparent)", color: "var(--mint-deep)" }}>
                     <Check size={12} strokeWidth={3.2} />
                   </span>
@@ -648,7 +648,7 @@ export default function RoutinePage() {
                   </span>
                 </div>
               ) : notifStatus === "denied" ? (
-                <p className="muted text-[0.82rem] leading-relaxed">
+                <p className="muted text-[0.84rem] leading-relaxed">
                   Browser notifications are blocked for this site. The .ics calendar file works without any permission — and you can re-allow notifications in your browser&apos;s site settings.
                 </p>
               ) : (
@@ -666,7 +666,7 @@ export default function RoutinePage() {
             {/* Product shelf link */}
             <section data-reveal className="glass card-pad">
               <p className="kicker">Smarter clash checks</p>
-              <p className="muted mt-1.5 text-[0.85rem] leading-relaxed">
+              <p className="muted mt-1.5 text-[0.84rem] leading-relaxed">
                 Steps linked to products on your shelf get real ingredient-level clash checks (like retinoid + acid warnings). Unlinked steps are inferred from their names.
               </p>
               <Link href="/products" className="btn btn-ghost btn-sm mt-3">

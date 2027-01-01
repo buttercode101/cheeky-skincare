@@ -201,8 +201,8 @@ export default function ProductDetail({
               {analysis.highlights.map((h) => (
                 <div key={h.info.id + h.raw} className="glass-flat px-3.5 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[0.88rem] font-semibold">{h.info.inci}</span>
-                    <span className="chip !py-0.5 !text-[0.7rem]">{h.info.fn}</span>
+                    <span className="text-[0.9rem] font-semibold">{h.info.inci}</span>
+                    <span className="chip !py-0.5 !text-[0.72rem]">{h.info.fn}</span>
                   </div>
                   <p className="muted mt-1 text-[0.8rem] leading-relaxed">{h.info.blurb}</p>
                 </div>
@@ -228,11 +228,11 @@ export default function ProductDetail({
                   }}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[0.88rem] font-semibold">{w.info.inci}</span>
+                    <span className="text-[0.9rem] font-semibold">{w.info.inci}</span>
                     <TonePill tone={w.info.rating === "caution" ? "caution" : "watch"}>{w.info.fn}</TonePill>
                   </div>
                   <p className="mt-1 text-[0.8rem] leading-relaxed" style={{ color: "var(--ink-soft)" }}>{w.reason}</p>
-                  {w.info.note && <p className="faint mt-1 text-[0.75rem] leading-relaxed">{w.info.note}</p>}
+                  {w.info.note && <p className="faint mt-1 text-[0.78rem] leading-relaxed">{w.info.note}</p>}
                 </div>
               ))}
             </div>
@@ -259,12 +259,12 @@ export default function ProductDetail({
             <ListPlus size={17} style={{ color: "var(--accent)" }} /> Put it on the rota
           </h3>
           {linkedStep ? (
-            <p className="muted text-[0.82rem] leading-relaxed">
+            <p className="muted text-[0.84rem] leading-relaxed">
               Already in your routine: <strong>{linkedStep.period === "AM" ? "Morning" : "Evening"}</strong> · {STEP_META[linkedStep.category].label}. Edit it on the Routine tab.
             </p>
           ) : (
             <>
-              <p className="muted mb-3 text-[0.82rem] leading-relaxed">
+              <p className="muted mb-3 text-[0.84rem] leading-relaxed">
                 {added ? "Added — you can fine-tune it on the Routine tab." : "We'll add it as a step with sensible timing. Adjust anything later."}
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -310,7 +310,7 @@ export default function ProductDetail({
                   return (
                     <span
                       key={`${ing.normalized}-${ing.position}`}
-                      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.74rem] font-medium"
+                      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.78rem] font-medium"
                       style={{
                         background:
                           tone === "caution"
@@ -326,7 +326,7 @@ export default function ProductDetail({
                       title={ing.info ? `${ing.info.fn} — ${ing.info.blurb}` : "Not in our dictionary yet — we won't guess."}
                     >
                       {ing.raw}
-                      {!ing.info && <span className="faint text-[0.68rem]">· unknown</span>}
+                      {!ing.info && <span className="faint text-[0.72rem]">· unknown</span>}
                     </span>
                   );
                 })}
@@ -337,7 +337,7 @@ export default function ProductDetail({
                   {showAllIngredients ? "Show fewer" : `Show all ${analysis.ingredients.length} ingredients`}
                 </button>
               )}
-              <p className="faint mt-2.5 text-[0.74rem] leading-relaxed">
+              <p className="faint mt-2.5 text-[0.78rem] leading-relaxed">
                 Unknown ingredients aren&apos;t automatically “bad” — our dictionary is just honest about what it knows. Score = gentle formula + your profile (skin type &amp; concerns), not a safety certification.
               </p>
             </>

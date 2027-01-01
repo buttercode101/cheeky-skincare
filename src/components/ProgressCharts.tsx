@@ -67,10 +67,10 @@ export function BeforeAfter({ photos }: { photos: PhotoEntry[] }) {
           {beforeSrc.src ? <img src={beforeSrc.src} alt={`Check-in from ${formatShort(before.dateKey)}`} /> : <div className="grid h-full w-full place-items-center"><ImageOff /></div>}
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/65 to-transparent p-3 text-white">
             <span className="text-[0.78rem] font-semibold">{relativeDay(before.dateKey)} · {formatShort(before.dateKey)}</span>
-            <span className="rounded-full bg-white/20 px-2.5 py-1 text-[0.74rem] font-bold backdrop-blur-sm">Overall {before.overall}</span>
+            <span className="rounded-full bg-white/20 px-2.5 py-1 text-[0.78rem] font-bold backdrop-blur-sm">Overall {before.overall}</span>
           </div>
         </div>
-        <p className="muted mt-3 text-center text-[0.82rem]">Log one more check-in to unlock the draggable before/after comparison.</p>
+        <p className="muted mt-3 text-center text-[0.84rem]">Log one more check-in to unlock the draggable before/after comparison.</p>
       </div>
     );
   }
@@ -117,15 +117,15 @@ export function BeforeAfter({ photos }: { photos: PhotoEntry[] }) {
         )}
 
         {/* Labels */}
-        <div className="pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-1 text-[0.7rem] font-bold text-white shadow-lg" style={{ background: "rgba(10,10,12,0.6)", backdropFilter: "blur(8px)" }}>
+        <div className="pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-1 text-[0.72rem] font-bold text-white shadow-lg" style={{ background: "rgba(10,10,12,0.6)", backdropFilter: "blur(8px)" }}>
           Before · {formatShort(before.dateKey)}
         </div>
-        <div className="pointer-events-none absolute right-3 top-3 rounded-full px-2.5 py-1 text-[0.7rem] font-bold text-white shadow-lg" style={{ background: "rgba(10,10,12,0.6)", backdropFilter: "blur(8px)" }}>
+        <div className="pointer-events-none absolute right-3 top-3 rounded-full px-2.5 py-1 text-[0.72rem] font-bold text-white shadow-lg" style={{ background: "rgba(10,10,12,0.6)", backdropFilter: "blur(8px)" }}>
           After · {formatShort(after.dateKey)}
         </div>
         <div className="pointer-events-none absolute bottom-3 left-3 flex gap-1.5">
-          <span className="rounded-full px-2.5 py-1 text-[0.7rem] font-bold text-white" style={{ background: "rgba(10,10,12,0.6)" }}>Overall {before.overall}</span>
-          <span className="rounded-full px-2.5 py-1 text-[0.7rem] font-bold" style={{ background: "rgba(250,249,246,0.94)", color: "#141416" }}>
+          <span className="rounded-full px-2.5 py-1 text-[0.72rem] font-bold text-white" style={{ background: "rgba(10,10,12,0.6)" }}>Overall {before.overall}</span>
+          <span className="rounded-full px-2.5 py-1 text-[0.72rem] font-bold" style={{ background: "rgba(250,249,246,0.94)", color: "#141416" }}>
             Overall {after.overall}
             {delta !== 0 && <span style={{ color: delta > 0 ? "var(--mint-deep)" : "var(--danger)" }}> ({delta > 0 ? "+" : ""}{delta})</span>}
           </span>
@@ -158,7 +158,7 @@ export function BeforeAfter({ photos }: { photos: PhotoEntry[] }) {
 
       <div className="mt-3 grid grid-cols-2 gap-2">
         <label className="sr-only" htmlFor="compare-before">Before photo</label>
-        <select id="compare-before" className="select !min-h-[42px] !py-2 text-[0.82rem]" value={before.id} onChange={(e) => setBeforeId(e.target.value)}>
+        <select id="compare-before" className="select !min-h-[42px] !py-2 text-[0.84rem]" value={before.id} onChange={(e) => setBeforeId(e.target.value)}>
           {asc.map((p) => (
             <option key={p.id} value={p.id}>
               Before · {formatShort(p.dateKey)} · {p.overall}
@@ -166,7 +166,7 @@ export function BeforeAfter({ photos }: { photos: PhotoEntry[] }) {
           ))}
         </select>
         <label className="sr-only" htmlFor="compare-after">After photo</label>
-        <select id="compare-after" className="select !min-h-[42px] !py-2 text-[0.82rem]" value={after.id} onChange={(e) => setAfterId(e.target.value)}>
+        <select id="compare-after" className="select !min-h-[42px] !py-2 text-[0.84rem]" value={after.id} onChange={(e) => setAfterId(e.target.value)}>
           {asc.map((p) => (
             <option key={p.id} value={p.id}>
               After · {formatShort(p.dateKey)} · {p.overall}
@@ -308,7 +308,7 @@ export function ConsistencyHeatmap({ days }: { days: DayAdherence[] }) {
   return (
     <div>
       <div className="flex gap-2">
-        <div className="grid grid-rows-7 gap-[4px] pr-0.5 text-[0.68rem] font-semibold" style={{ color: "var(--faint)" }}>
+        <div className="grid grid-rows-7 gap-[4px] pr-0.5 text-[0.72rem] font-semibold" style={{ color: "var(--faint)" }}>
           {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
             <span key={i} className="flex h-[15px] items-center leading-none sm:h-[18px]">
               {i % 2 === 1 ? d : ""}
@@ -366,7 +366,7 @@ export function ConsistencyHeatmap({ days }: { days: DayAdherence[] }) {
           More
         </span>
       </div>
-      <div className="faint mt-1.5 flex items-center gap-1.5 text-[0.7rem]">
+      <div className="faint mt-1.5 flex items-center gap-1.5 text-[0.72rem]">
         <span className="inline-block h-[5px] w-[5px] rounded-full" style={{ background: "var(--accent)" }} /> dot = check-in logged that day
       </div>
     </div>

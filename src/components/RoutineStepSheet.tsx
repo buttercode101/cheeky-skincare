@@ -193,7 +193,7 @@ export default function RoutineStepSheet({
               ))}
             </select>
             {linkedProduct && (
-              <p className="faint mt-1.5 text-[0.74rem] leading-snug">
+              <p className="faint mt-1.5 text-[0.78rem] leading-snug">
                 Clash checks will use the ingredient list saved for {linkedProduct.name}.
               </p>
             )}

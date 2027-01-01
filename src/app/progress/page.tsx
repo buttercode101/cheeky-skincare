@@ -295,7 +295,7 @@ export default function ProgressPage() {
               title="Your trend line"
               sub={photos.length >= 2 ? "Visual estimates over time. Keep the lighting similar to keep the line honest." : "Log a couple of check-ins and a trend line appears here."}
             />
-            <div className="no-scrollbar -mx-1 mb-4 flex gap-1.5 overflow-x-auto px-1 pb-1">
+            <div className="mb-4 flex flex-wrap gap-1.5">
               {TREND_METRICS.map((m) => (
                 <button
                   key={m.key}
@@ -312,7 +312,7 @@ export default function ProgressPage() {
             </div>
             {photos.length === 0 ? (
               <div className="glass-flat grid place-items-center px-4 py-10 text-center">
-                <p className="muted text-[0.86rem]">No data yet — your first check-in plants the flag.</p>
+                <p className="muted text-[0.84rem]">No data yet — your first check-in plants the flag.</p>
               </div>
             ) : (
               <TrendChart photos={photos} metric={metric} />
@@ -329,7 +329,7 @@ export default function ProgressPage() {
                         <span className="flex items-center gap-1.5 text-[0.78rem] font-semibold">
                           <span className="h-2 w-2 rounded-full" style={{ background: c.color }} /> {c.label}
                         </span>
-                        <span className="tnum text-[0.82rem] font-bold" style={{ color: t.delta > 0 ? "var(--mint-deep)" : t.delta < 0 ? "var(--accent-deep)" : "var(--muted)" }}>
+                        <span className="tnum text-[0.84rem] font-bold" style={{ color: t.delta > 0 ? "var(--mint-deep)" : t.delta < 0 ? "var(--accent-deep)" : "var(--muted)" }}>
                           {t.delta > 0 ? "+" : ""}
                           {t.delta}
                         </span>
@@ -356,49 +356,51 @@ export default function ProgressPage() {
               <>
                 <div className="space-y-2.5">
                   {visibleTimeline.map((p) => (
-                    <article key={p.id} className="glass-flat flex flex-wrap items-center gap-3 p-2.5 sm:flex-nowrap">
-                      <button
-                        type="button"
-                        className="photo-tile !h-[76px] !w-[76px] !flex-none !rounded-2xl !aspect-auto"
-                        onClick={() => setDetailPhoto(p)}
-                        aria-label={`View check-in from ${formatShort(p.dateKey)}`}
-                      >
-                        <img src={p.thumb} alt="" />
-                      </button>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[0.88rem] font-bold">{relativeDay(p.dateKey, today)}</span>
-                          <span className="faint text-[0.74rem]">{formatShort(p.dateKey)}</span>
-                          {p.analysis.confidence < 0.65 && <span className="chip !py-0.5 !text-[0.68rem]">Low confidence</span>}
-                        </div>
-                        <div className="mt-1.5 flex flex-wrap gap-1">
-                          {CONCERNS.slice(0, 4).map((c) => (
-                            <span key={c.key} className="rounded-full px-2 py-0.5 text-[0.7rem] font-semibold" style={{ background: "var(--chip)", color: "var(--muted)" }} title={c.label}>
-                              {c.label} <strong style={{ color: scoreColor(p.scores[c.key]) }}>{p.scores[c.key]}</strong>
-                            </span>
-                          ))}
-                          <span className="rounded-full px-2 py-0.5 text-[0.7rem] font-semibold" style={{ background: "var(--chip)", color: "var(--muted)" }}>
-                            Pores <strong style={{ color: scoreColor(p.scores.pores) }}>{p.scores.pores}</strong>
-                          </span>
-                          <span className="rounded-full px-2 py-0.5 text-[0.7rem] font-semibold" style={{ background: "var(--chip)", color: "var(--muted)" }}>
-                            Clear <strong style={{ color: scoreColor(p.scores.breakouts) }}>{p.scores.breakouts}</strong>
-                          </span>
-                        </div>
-                        {p.note && <p className="muted mt-1.5 truncate text-[0.78rem]">“{p.note}”</p>}
-                      </div>
-                      <div className="flex flex-none items-center gap-1.5">
-                        <button type="button" className="btn btn-icon btn-ghost btn-sm" aria-label={`Open details for ${formatShort(p.dateKey)}`} onClick={() => setDetailPhoto(p)}>
-                          <ArrowRight size={16} />
-                        </button>
+                    <article key={p.id} className="glass-flat p-3">
+                      <div className="flex items-start gap-3">
                         <button
                           type="button"
-                          className={`btn btn-icon btn-ghost btn-sm btn-danger ${deleteId === p.id ? "!w-auto !px-2.5 !text-[0.74rem] !font-bold !bg-[color-mix(in_srgb,var(--danger)_14%,transparent)]" : ""}`}
-                          aria-label={deleteId === p.id ? "Tap again to confirm delete" : `Delete check-in from ${formatShort(p.dateKey)}`}
-                          onClick={() => onDelete(p.id)}
-                          onBlur={() => setDeleteId((cur) => (cur === p.id ? null : cur))}
+                          className="photo-tile !h-[76px] !w-[76px] !flex-none !rounded-2xl !aspect-auto"
+                          onClick={() => setDetailPhoto(p)}
+                          aria-label={`View check-in from ${formatShort(p.dateKey)}`}
                         >
-                          {deleteId === p.id ? "Tap again" : <Trash2 size={15} />}
+                          <img src={p.thumb} alt="" />
                         </button>
+                        <div className="min-w-0 flex-1 pt-0.5">
+                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                            <span className="text-[0.9rem] font-bold">{relativeDay(p.dateKey, today)}</span>
+                            <span className="faint text-[0.78rem]">{formatShort(p.dateKey)}</span>
+                            {p.analysis.confidence < 0.65 && <span className="chip !py-0.5 !text-[0.72rem]">Low confidence</span>}
+                          </div>
+                          {p.note && <p className="muted mt-1 text-[0.8rem] leading-snug">“{p.note}”</p>}
+                        </div>
+                        <div className="flex flex-none flex-col items-center gap-1">
+                          <button type="button" className="btn btn-icon btn-ghost btn-sm" aria-label={`Open details for ${formatShort(p.dateKey)}`} onClick={() => setDetailPhoto(p)}>
+                            <ArrowRight size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            className={`btn btn-icon btn-ghost btn-sm btn-danger ${deleteId === p.id ? "!w-auto !px-2.5 !text-[0.78rem] !font-bold !bg-[color-mix(in_srgb,var(--danger)_14%,transparent)]" : ""}`}
+                            aria-label={deleteId === p.id ? "Tap again to confirm delete" : `Delete check-in from ${formatShort(p.dateKey)}`}
+                            onClick={() => onDelete(p.id)}
+                            onBlur={() => setDeleteId((cur) => (cur === p.id ? null : cur))}
+                          >
+                            {deleteId === p.id ? "Tap again" : <Trash2 size={15} />}
+                          </button>
+                        </div>
+                      </div>
+                      <div className="mt-2.5 flex flex-wrap gap-1">
+                        {CONCERNS.slice(0, 4).map((c) => (
+                          <span key={c.key} className="rounded-full px-2 py-0.5 text-[0.72rem] font-semibold" style={{ background: "var(--chip)", color: "var(--muted)" }} title={c.label}>
+                            {c.label} <strong style={{ color: scoreColor(p.scores[c.key]) }}>{p.scores[c.key]}</strong>
+                          </span>
+                        ))}
+                        <span className="rounded-full px-2 py-0.5 text-[0.72rem] font-semibold" style={{ background: "var(--chip)", color: "var(--muted)" }}>
+                          Pores <strong style={{ color: scoreColor(p.scores.pores) }}>{p.scores.pores}</strong>
+                        </span>
+                        <span className="rounded-full px-2 py-0.5 text-[0.72rem] font-semibold" style={{ background: "var(--chip)", color: "var(--muted)" }}>
+                          Clear <strong style={{ color: scoreColor(p.scores.breakouts) }}>{p.scores.breakouts}</strong>
+                        </span>
                       </div>
                     </article>
                   ))}
@@ -435,7 +437,7 @@ export default function ProgressPage() {
                 </div>
               ))}
             </div>
-            <p className="faint mt-3 text-[0.7rem] leading-relaxed">Patterns, not prescriptions. Photos and routines are noisy data — trust your skin and a professional over any single number.</p>
+            <p className="faint mt-3 text-[0.72rem] leading-relaxed">Patterns, not prescriptions. Photos and routines are noisy data — trust your skin and a professional over any single number.</p>
           </section>
 
           {/* Consistency heatmap */}
@@ -454,7 +456,7 @@ export default function ProgressPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[0.9rem] font-bold">{pdfBusy ? "Building report…" : "Progress report (PDF)"}</span>
-                  <span className="muted block text-[0.76rem] leading-snug">Photo timeline, trends, routine and shelf — pretty enough to show your dermatologist.</span>
+                  <span className="muted block text-[0.78rem] leading-snug">Photo timeline, trends, routine and shelf — pretty enough to show your dermatologist.</span>
                 </span>
                 <Download size={16} style={{ color: "var(--faint)" }} />
               </button>
@@ -464,7 +466,7 @@ export default function ProgressPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[0.9rem] font-bold">Daily log (CSV)</span>
-                  <span className="muted block text-[0.76rem] leading-snug">Scores, routine ticks, moods and notes by date, plus your shelf.</span>
+                  <span className="muted block text-[0.78rem] leading-snug">Scores, routine ticks, moods and notes by date, plus your shelf.</span>
                 </span>
                 <Download size={16} style={{ color: "var(--faint)" }} />
               </button>
@@ -474,7 +476,7 @@ export default function ProgressPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[0.9rem] font-bold">{jsonBusy ? "Packing your photos…" : "Full backup (JSON)"}</span>
-                  <span className="muted block text-[0.76rem] leading-snug">Everything, including photos. Restore it on any device running Cheeky.</span>
+                  <span className="muted block text-[0.78rem] leading-snug">Everything, including photos. Restore it on any device running Cheeky.</span>
                 </span>
                 <Download size={16} style={{ color: "var(--faint)" }} />
               </button>
@@ -484,7 +486,7 @@ export default function ProgressPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[0.9rem] font-bold">Import a backup</span>
-                  <span className="muted block text-[0.76rem] leading-snug">Bring a Cheeky backup back in — merge safely or replace this device&apos;s data.</span>
+                  <span className="muted block text-[0.78rem] leading-snug">Bring a Cheeky backup back in — merge safely or replace this device&apos;s data.</span>
                 </span>
               </button>
               <input ref={importRef} type="file" accept="application/json,.json" className="sr-only" aria-label="Choose a Cheeky backup file to import" onChange={(e) => onImportFile(e.target.files?.[0])} />
@@ -498,7 +500,7 @@ export default function ProgressPage() {
 
             {pendingImport && (
               <div className="mt-3 rounded-2xl p-4" style={{ background: "var(--chip)", border: "1px solid var(--chip-border)" }}>
-                <p className="text-[0.86rem] font-bold">Found a backup</p>
+                <p className="text-[0.84rem] font-bold">Found a backup</p>
                 <p className="muted mt-1 text-[0.8rem] leading-relaxed">
                   {pendingImport.photos.length} check-in{pendingImport.photos.length === 1 ? "" : "s"} · {pendingImport.products.length} product{pendingImport.products.length === 1 ? "" : "s"} · {pendingImport.steps.length} routine step{pendingImport.steps.length === 1 ? "" : "s"} · {pendingImport.feelings.length} mood log{pendingImport.feelings.length === 1 ? "" : "s"}.
                 </p>
@@ -525,7 +527,7 @@ export default function ProgressPage() {
           </Notice>
 
           <div className="flex items-center justify-between gap-2 px-1">
-            <span className="faint inline-flex items-center gap-1.5 text-[0.74rem]">
+            <span className="faint inline-flex items-center gap-1.5 text-[0.78rem]">
               <ShieldCheck size={13} /> Private by default
             </span>
             <Link href="/settings" className="btn btn-ghost btn-sm">
@@ -553,7 +555,7 @@ export default function ProgressPage() {
               {detailPhoto.overall >= 0 && (
                 <div className="absolute right-3 top-3 rounded-2xl px-3 py-2 text-center" style={{ background: "rgba(10,10,12,0.72)", color: "white", backdropFilter: "blur(10px)" }}>
                   <div className="font-display tnum text-2xl font-semibold leading-none">{detailPhoto.overall}</div>
-                  <div className="text-[0.66rem] font-bold uppercase tracking-[0.14em] opacity-70">overall</div>
+                  <div className="text-[0.72rem] font-bold uppercase tracking-[0.14em] opacity-70">overall</div>
                 </div>
               )}
             </div>
@@ -566,19 +568,19 @@ export default function ProgressPage() {
               <p className="kicker mb-2">What we saw</p>
               <ul className="space-y-1.5">
                 {detailPhoto.analysis.notes.map((n, i) => (
-                  <li key={i} className="flex items-start gap-2 text-[0.86rem] leading-relaxed">
+                  <li key={i} className="flex items-start gap-2 text-[0.84rem] leading-relaxed">
                     <span className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: "var(--accent)" }} /> {n}
                   </li>
                 ))}
               </ul>
             </div>
             {detailPhoto.note && (
-              <div className="glass-flat px-3.5 py-3 text-[0.86rem]">
+              <div className="glass-flat px-3.5 py-3 text-[0.84rem]">
                 <p className="kicker mb-1">Your note</p>
                 {detailPhoto.note}
               </div>
             )}
-            <p className="faint flex items-start gap-1.5 text-[0.74rem] leading-relaxed">
+            <p className="faint flex items-start gap-1.5 text-[0.78rem] leading-relaxed">
               <Info size={13} className="mt-0.5 flex-none" /> Visual estimate from colour and texture signals — not a diagnosis. Lighting and camera processing affect every score.
             </p>
             <div className="flex flex-wrap items-center justify-between gap-2">

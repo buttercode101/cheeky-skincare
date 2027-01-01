@@ -101,11 +101,11 @@ export default function ProfileSheet({
                     border: `1px solid ${active ? "color-mix(in srgb, var(--accent) 55%, transparent)" : "var(--chip-border)"}`,
                   }}
                 >
-                  <span className="flex items-center justify-between gap-1 text-[0.88rem] font-semibold">
+                  <span className="flex items-center justify-between gap-1 text-[0.9rem] font-semibold">
                     {SKIN_LABELS[t].label}
                     {active && <Check size={14} />}
                   </span>
-                  <span className="muted mt-0.5 block text-[0.7rem] leading-snug">{SKIN_LABELS[t].blurb}</span>
+                  <span className="muted mt-0.5 block text-[0.72rem] leading-snug">{SKIN_LABELS[t].blurb}</span>
                 </button>
               );
             })}
@@ -137,7 +137,7 @@ export default function ProfileSheet({
               );
             })}
           </div>
-          <p className="faint mt-2 text-[0.75rem] leading-relaxed">
+          <p className="faint mt-2 text-[0.78rem] leading-relaxed">
             These guide product warnings (think: fragrance flags for sensitive skin) and help us nudge the right steps. You can change them anytime.
           </p>
         </div>

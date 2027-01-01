@@ -100,7 +100,7 @@ export default function ManualProductSheet({
               Product name
             </label>
             <input id="manual-name" className="input" placeholder="e.g. Gentle Gel Cleanser" value={name} maxLength={90} onChange={(e) => { setName(e.target.value); setError(null); }} />
-            {touched && !name.trim() && <p className="mt-1 text-[0.74rem]" style={{ color: "var(--danger)" }}>Name is needed.</p>}
+            {touched && !name.trim() && <p className="mt-1 text-[0.78rem]" style={{ color: "var(--danger)" }}>Name is needed.</p>}
           </div>
           <div>
             <label className="label" htmlFor="manual-brand">
@@ -136,7 +136,7 @@ export default function ManualProductSheet({
           </label>
           <textarea
             id="manual-ingredients"
-            className="textarea !min-h-[140px] font-mono text-[0.82rem]"
+            className="textarea !min-h-[140px] font-mono text-[0.84rem]"
             placeholder="Aqua, Glycerin, Niacinamide, Ceramide NP, Parfum…"
             value={ingredients}
             onChange={(e) => {
@@ -144,7 +144,7 @@ export default function ManualProductSheet({
               setError(null);
             }}
           />
-          <div className="mt-1.5 flex items-center justify-between gap-2 text-[0.74rem]">
+          <div className="mt-1.5 flex items-center justify-between gap-2 text-[0.78rem]">
             <span className="faint">{cleaned.length > 0 ? `${cleaned.length} characters` : "Paste it as printed — commas, line breaks and “Ingredients:” are all fine."}</span>
             {cleaned.length > 0 && (
               <button type="button" className="font-semibold" style={{ color: "var(--accent-deep)" }} onClick={() => setIngredients("")}>
@@ -158,7 +158,7 @@ export default function ManualProductSheet({
           <div className="glass-flat flex items-center gap-3 p-3.5">
             <ScoreRing value={preview.score} size={64} stroke={6} color={scoreColor(preview.score)} />
             <div className="min-w-0">
-              <p className="text-[0.86rem] font-bold">
+              <p className="text-[0.84rem] font-bold">
                 Live preview: {preview.verdict.label} <span className="muted font-normal">· {preview.knownCount} of {preview.ingredients.length} recognised</span>
               </p>
               <p className="muted text-[0.78rem] leading-snug">{preview.verdict.blurb}</p>

@@ -115,11 +115,11 @@ export default function PrivacyPage() {
               <span className="grid h-10 w-10 flex-none place-items-center rounded-2xl" style={{ background: "color-mix(in srgb, " + card.tone + " 16%, transparent)", color: card.tone }}>
                 {card.icon}
               </span>
-              <h2 className="font-display text-[1.25rem] font-semibold">{card.title}</h2>
+              <h2 className="font-display text-[1.3rem] font-semibold">{card.title}</h2>
             </div>
             <ul className="mt-3.5 space-y-2.5">
               {card.points.map((p) => (
-                <li key={p} className="flex items-start gap-2.5 text-[0.86rem] leading-relaxed">
+                <li key={p} className="flex items-start gap-2.5 text-[0.84rem] leading-relaxed">
                   <span className="mt-[8px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: card.tone }} />
                   <span>{p}</span>
                 </li>
@@ -182,7 +182,7 @@ export default function PrivacyPage() {
           <h2 className="font-display flex items-center gap-2 text-[1.2rem] font-semibold">
             <Sparkles size={18} style={{ color: "var(--accent)" }} /> The honest fine print
           </h2>
-          <ul className="mt-3 space-y-2.5 text-[0.85rem] leading-relaxed">
+          <ul className="mt-3 space-y-2.5 text-[0.84rem] leading-relaxed">
             <li className="flex gap-2.5"><span className="mt-[8px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: "var(--accent)" }} /> <span><strong>Hosting logs.</strong> Like almost every website, the hosting provider (Vercel) automatically logs basic request data such as IP address, browser type and timestamp for security and reliability. We don&apos;t add analytics or try to connect those logs to your skin data.</span></li>
             <li className="flex gap-2.5"><span className="mt-[8px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: "var(--accent)" }} /> <span><strong>Storage is per-browser.</strong> Clearing site data, using a different browser or private mode means a fresh start. Export a backup or use sync if that matters.</span></li>
             <li className="flex gap-2.5"><span className="mt-[8px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: "var(--accent)" }} /> <span><strong>Open Beauty Facts</strong> is a third-party open database; a lookup request goes from our server to theirs, so they see our server&apos;s request (including the barcode or search term), not your identity or IP.</span></li>
@@ -193,7 +193,7 @@ export default function PrivacyPage() {
           <h2 className="font-display flex items-center gap-2 text-[1.2rem] font-semibold">
             <Database size={18} style={{ color: "var(--violet)" }} /> Your controls
           </h2>
-          <ul className="mt-3 space-y-2.5 text-[0.85rem] leading-relaxed">
+          <ul className="mt-3 space-y-2.5 text-[0.84rem] leading-relaxed">
             <li className="flex gap-2.5"><span className="mt-[8px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: "var(--violet)" }} /> <span><strong>See it:</strong> every check-in and note is visible in Progress; everything goes out in a plain JSON backup.</span></li>
             <li className="flex gap-2.5"><span className="mt-[8px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: "var(--violet)" }} /> <span><strong>Move it:</strong> download PDF, CSV or JSON from Progress; restore a backup on any device.</span></li>
             <li className="flex gap-2.5"><span className="mt-[8px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: "var(--violet)" }} /> <span><strong>Delete it:</strong> remove photos individually, or erase everything local from Settings. Removing your sync key stops this device using cloud sync.</span></li>
@@ -205,7 +205,7 @@ export default function PrivacyPage() {
         </section>
       </div>
 
-      <p className="faint mx-auto mt-6 max-w-2xl text-center text-[0.76rem] leading-relaxed">
+      <p className="faint mx-auto mt-6 max-w-2xl text-center text-[0.78rem] leading-relaxed">
         Cheeky is an open-source project. If any of this ever changes, it&apos;ll be in the changelog, in plain sight — not buried in a terms-of-service update nobody reads.
       </p>
     </div>

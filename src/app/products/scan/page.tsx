@@ -445,7 +445,10 @@ export default function ProductScanPage() {
                     className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap"
                     onClick={() => switchTab(t.id)}
                   >
-                    <Icon size={15} /> {t.label}
+                    <span className="seg-tab-ico" aria-hidden="true">
+                      <Icon size={15} />
+                    </span>
+                    {t.label}
                   </button>
                 );
               })}
@@ -463,7 +466,7 @@ export default function ProductScanPage() {
                         <Barcode size={38} strokeWidth={1.5} />
                       </div>
                       <div>
-                        <p className="font-display text-[1.15rem] font-semibold">Point. Beep. Sorted.</p>
+                        <p className="font-display text-[1.2rem] font-semibold">Point. Beep. Sorted.</p>
                         <p className="mt-1 text-[0.8rem] leading-snug text-white/60">Find the barcode on the back or bottom of the product. Hold it steady inside the corner marks.</p>
                       </div>
                     </div>
@@ -474,7 +477,7 @@ export default function ProductScanPage() {
                   <span className="scan-corner br" />
                   {(scanning || lookupBusy) && <span className="scan-beam" />}
                   {scanning && (
-                    <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.7rem] font-bold text-white" style={{ background: "rgba(10,10,12,0.65)", backdropFilter: "blur(8px)" }}>
+                    <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.72rem] font-bold text-white" style={{ background: "rgba(10,10,12,0.65)", backdropFilter: "blur(8px)" }}>
                       <span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse rounded-full" style={{ background: "var(--mint)" }} />
                       Searching for a barcode…
                     </div>
@@ -522,7 +525,7 @@ export default function ProductScanPage() {
 
                 <div className="my-4 flex items-center gap-3">
                   <span className="hairline flex-1" style={{ borderTop: "1px solid var(--line)" }} />
-                  <span className="faint text-[0.7rem] font-bold uppercase tracking-[0.14em]">or type it</span>
+                  <span className="faint text-[0.72rem] font-bold uppercase tracking-[0.14em]">or type it</span>
                   <span className="flex-1" style={{ borderTop: "1px solid var(--line)" }} />
                 </div>
 
@@ -572,8 +575,8 @@ export default function ProductScanPage() {
                   <div className="glass-flat mt-3 flex flex-wrap items-center gap-3 p-3.5">
                     <ScoreRing value={foundAnalysis.score} size={62} stroke={6} color={scoreColor(foundAnalysis.score)} />
                     <div className="min-w-0 flex-1">
-                      <p className="faint text-[0.7rem] font-bold uppercase tracking-[0.1em]">Found · {found.brand}</p>
-                      <p className="font-display text-[1.08rem] font-semibold leading-tight">{found.name}</p>
+                      <p className="faint text-[0.72rem] font-bold uppercase tracking-[0.1em]">Found · {found.brand}</p>
+                      <p className="font-display text-[1.05rem] font-semibold leading-tight">{found.name}</p>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <TonePill tone={foundAnalysis.verdict.tone}>{foundAnalysis.verdict.label}</TonePill>
                         <span className="faint text-[0.72rem]">{foundAnalysis.knownCount} of {foundAnalysis.ingredients.length} ingredients recognised</span>
@@ -598,8 +601,8 @@ export default function ProductScanPage() {
                     <div className="grid h-20 w-20 place-items-center rounded-3xl" style={{ background: "linear-gradient(145deg, color-mix(in srgb, var(--accent) 12%, transparent), color-mix(in srgb, var(--ink) 3%, transparent))", border: "1px solid var(--glass-border)" }}>
                       <ClipboardList size={34} strokeWidth={1.6} />
                     </div>
-                    <h2 className="font-display mt-4 text-[1.45rem] font-semibold">Snap the ingredient list</h2>
-                    <p className="muted mt-1.5 max-w-md text-[0.88rem] leading-relaxed">
+                    <h2 className="font-display mt-4 text-[1.5rem] font-semibold">Snap the ingredient list</h2>
+                    <p className="muted mt-1.5 max-w-md text-[0.9rem] leading-relaxed">
                       Flat, well-lit, text straight and filling the frame. We&apos;ll read it on your device with Tesseract OCR, then let you tidy up any misreads before analysing.
                     </p>
                     <div className="mt-5 flex w-full flex-col justify-center gap-2 sm:flex-row">
@@ -637,12 +640,12 @@ export default function ProductScanPage() {
                         <div className="glass-flat flex h-full flex-col justify-center p-4" aria-live="polite">
                           <div className="flex items-center gap-2.5">
                             <RefreshCw size={17} className="animate-spin" style={{ color: "var(--accent)" }} />
-                            <p className="text-[0.88rem] font-semibold">{ocrStatus || "Waking up the label reader…"}</p>
+                            <p className="text-[0.9rem] font-semibold">{ocrStatus || "Waking up the label reader…"}</p>
                           </div>
                           <div className="meter mt-3">
                             <span style={{ width: `${Math.max(4, Math.round(ocrProgress * 100))}%`, background: "var(--accent)" }} />
                           </div>
-                          <p className="faint mt-2 text-[0.74rem] leading-relaxed">
+                          <p className="faint mt-2 text-[0.78rem] leading-relaxed">
                             {ocrProgress < 0.05 ? "First run fetches the OCR engine once (~22 MB) from this site and caches it for next time." : "Reading happens on-device. No image leaves your phone or laptop."}
                           </p>
                         </div>
@@ -651,7 +654,7 @@ export default function ProductScanPage() {
                           <button type="button" className="btn btn-primary w-full" onClick={runOcr} disabled={!labelFile}>
                             <Sparkles size={17} /> Read label on-device
                           </button>
-                          <p className="faint mt-2 text-[0.73rem] leading-relaxed">
+                          <p className="faint mt-2 text-[0.72rem] leading-relaxed">
                             Uses Tesseract.js. The engine loads lazily on first use (~22 MB, then cached) — nothing is sent anywhere; the photo stays in this tab.
                           </p>
                         </>
@@ -697,8 +700,8 @@ export default function ProductScanPage() {
                     <FlaskConical size={20} />
                   </span>
                   <div>
-                    <h2 className="font-display text-[1.35rem] font-semibold">Got the ingredient list handy?</h2>
-                    <p className="muted mt-1 text-[0.86rem] leading-relaxed">
+                    <h2 className="font-display text-[1.3rem] font-semibold">Got the ingredient list handy?</h2>
+                    <p className="muted mt-1 text-[0.84rem] leading-relaxed">
                       Copy it from the box, the brand&apos;s website or a retailer page. Don&apos;t worry about “Ingredients:”, line breaks or bullet points — we clean that up.
                     </p>
                   </div>
@@ -708,7 +711,7 @@ export default function ProductScanPage() {
                 </label>
                 <textarea
                   id="paste-inci"
-                  className="textarea !min-h-[190px] font-mono text-[0.82rem]"
+                  className="textarea !min-h-[190px] font-mono text-[0.84rem]"
                   placeholder="Aqua (Water), Glycerin, Niacinamide, Ceramide NP, Parfum…"
                   value={pasteText}
                   onChange={(e) => {
@@ -723,7 +726,7 @@ export default function ProductScanPage() {
                   }}
                 />
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                  <span className="faint text-[0.74rem]">
+                  <span className="faint text-[0.78rem]">
                     {pasteText.trim().length > 0 ? `${pasteText.trim().length} characters` : "Tip: Ctrl/⌘ + Enter continues."}
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -747,7 +750,7 @@ export default function ProductScanPage() {
                     <InlineError>{pasteError}</InlineError>
                   </div>
                 )}
-                <div className="glass-flat mt-4 flex items-start gap-2.5 p-3.5 text-[0.82rem] leading-relaxed">
+                <div className="glass-flat mt-4 flex items-start gap-2.5 p-3.5 text-[0.84rem] leading-relaxed">
                   <Info size={16} className="mt-0.5 flex-none" style={{ color: "var(--violet)" }} />
                   <span>
                     Next you&apos;ll give the product a name (and optional brand), check the live preview, then get the full breakdown. Nothing is saved until you tap <strong>Save to shelf</strong>.
@@ -762,7 +765,7 @@ export default function ProductScanPage() {
         <aside className="space-y-4 lg:col-span-4">
           <section className="glass card-pad" data-reveal>
             <p className="kicker">Pick your fighter</p>
-            <h2 className="font-display mt-1.5 text-[1.25rem] font-semibold">Which scan should I use?</h2>
+            <h2 className="font-display mt-1.5 text-[1.3rem] font-semibold">Which scan should I use?</h2>
             <div className="mt-3 space-y-3.5">
               {[
                 { icon: <Barcode size={17} />, title: "Barcode", body: "Fastest for sealed products already in open databases. Needs the digits, not the ingredients panel.", color: "var(--accent)" },
@@ -774,7 +777,7 @@ export default function ProductScanPage() {
                     {row.icon}
                   </span>
                   <div>
-                    <p className="text-[0.86rem] font-bold">{row.title}</p>
+                    <p className="text-[0.84rem] font-bold">{row.title}</p>
                     <p className="muted text-[0.8rem] leading-relaxed">{row.body}</p>
                   </div>
                 </div>
@@ -789,7 +792,7 @@ export default function ProductScanPage() {
               </span>
               <h3 className="font-display text-[1.05rem] font-semibold leading-tight">What leaves your device?</h3>
             </div>
-            <ul className="mt-3 space-y-2.5 text-[0.83rem] leading-relaxed">
+            <ul className="mt-3 space-y-2.5 text-[0.84rem] leading-relaxed">
               <li className="flex gap-2.5">
                 <Check size={15} className="mt-1 flex-none" style={{ color: "var(--mint-deep)" }} />
                 <span>Camera frames and label photos: <strong>never uploaded</strong>. Decoding and OCR run locally.</span>

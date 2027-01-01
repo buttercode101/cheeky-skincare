@@ -283,7 +283,7 @@ export default function SettingsPage() {
                 ))
               )}
             </div>
-            <p className="faint mt-3 text-[0.75rem] leading-relaxed">
+            <p className="faint mt-3 text-[0.78rem] leading-relaxed">
               Not sure about your skin type? Skip it. Cheeky works fine without a profile — the flags just get a little more generic.
             </p>
           </section>
@@ -317,7 +317,7 @@ export default function SettingsPage() {
                       {t.icon}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[0.88rem] font-bold">{t.label}</span>
+                      <span className="block text-[0.9rem] font-bold">{t.label}</span>
                       <span className="muted block text-[0.72rem]">{t.sub}</span>
                     </span>
                     {active && <Check size={16} strokeWidth={3} />}
@@ -358,9 +358,9 @@ export default function SettingsPage() {
                     { n: "3", t: "Type the same key elsewhere", d: "On another device, enter the same key and hit Sync. Both sides merge by newest record, deletions included." },
                   ].map((s) => (
                     <div key={s.n} className="glass-flat p-3.5">
-                      <span className="grid h-7 w-7 place-items-center rounded-full text-[0.76rem] font-bold" style={{ background: "var(--ink)", color: "var(--bg)" }}>{s.n}</span>
-                      <p className="mt-2 text-[0.86rem] font-bold leading-snug">{s.t}</p>
-                      <p className="muted mt-1 text-[0.77rem] leading-relaxed">{s.d}</p>
+                      <span className="grid h-7 w-7 place-items-center rounded-full text-[0.78rem] font-bold" style={{ background: "var(--ink)", color: "var(--bg)" }}>{s.n}</span>
+                      <p className="mt-2 text-[0.84rem] font-bold leading-snug">{s.t}</p>
+                      <p className="muted mt-1 text-[0.78rem] leading-relaxed">{s.d}</p>
                     </div>
                   ))}
                 </div>
@@ -424,7 +424,7 @@ export default function SettingsPage() {
                       <InlineError>{keyError}</InlineError>
                     </div>
                   )}
-                  <p id="sync-key-help" className="faint mt-2 text-[0.74rem] leading-relaxed">
+                  <p id="sync-key-help" className="faint mt-2 text-[0.78rem] leading-relaxed">
                     The key is saved in this browser&apos;s local storage for convenience and shown masked above after you enable sync — never sent to our server. <strong>There is no “forgot key” recovery</strong> because we never have it. Lose the key, lose the synced copy (your local data is untouched). Use 4+ random words, or a password manager.
                   </p>
                 </div>
@@ -442,7 +442,7 @@ export default function SettingsPage() {
                     <ShieldCheck size={20} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[0.88rem] font-bold">Sync key is active on this device</p>
+                    <p className="text-[0.9rem] font-bold">Sync key is active on this device</p>
                     <p className="muted text-[0.78rem] leading-snug">
                       Device fingerprint <span className="font-mono font-semibold" style={{ color: "var(--ink)" }}>{syncIdPreview || "…"}</span> — compare this on your other device to confirm the same key was typed.
                     </p>
@@ -475,7 +475,7 @@ export default function SettingsPage() {
 
                 {(syncStatus.message || syncStatus.lastSync) && (
                   <div
-                    className="mt-3 flex items-start gap-2.5 rounded-2xl px-3.5 py-3 text-[0.82rem] leading-relaxed"
+                    className="mt-3 flex items-start gap-2.5 rounded-2xl px-3.5 py-3 text-[0.84rem] leading-relaxed"
                     style={{
                       background: syncStatus.error ? "color-mix(in srgb, var(--danger) 10%, transparent)" : "color-mix(in srgb, var(--mint) 10%, transparent)",
                       border: `1px solid ${syncStatus.error ? "color-mix(in srgb, var(--danger) 28%, transparent)" : "color-mix(in srgb, var(--mint) 26%, transparent)"}`,
@@ -489,7 +489,7 @@ export default function SettingsPage() {
                   </div>
                 )}
 
-                <p className="faint mt-3 text-[0.74rem] leading-relaxed">
+                <p className="faint mt-3 text-[0.78rem] leading-relaxed">
                   Everyone with this key shares the same encrypted snapshot, so only use it with your own devices. Synced snapshots are capped around 4 MB — plenty for text and small data, but a big library of full-size photos may hit the limit. Keep exporting JSON backups for those. Deletions sync via tombstones; a device that was offline for a long time still merges cleanly by newest record.
                 </p>
                 <div className="mt-3">
@@ -523,7 +523,7 @@ export default function SettingsPage() {
                 </button>
               )}
             </div>
-            <p className="faint mt-2 text-[0.73rem] leading-relaxed">
+            <p className="faint mt-2 text-[0.72rem] leading-relaxed">
               Your sync key stays saved unless you press “Forget key” above; the encrypted snapshot on the server is not deleted by this button. Clearing browser site data for Cheeky has the same effect as this button.
             </p>
           </section>
@@ -539,16 +539,16 @@ export default function SettingsPage() {
               </span>
               <div>
                 <p className="kicker">On this device</p>
-                <h2 className="font-display text-[1.15rem] font-semibold leading-tight">Storage</h2>
+                <h2 className="font-display text-[1.2rem] font-semibold leading-tight">Storage</h2>
               </div>
             </div>
             {storageError ? (
-              <p className="muted mt-3 text-[0.82rem] leading-relaxed">{storageError}</p>
+              <p className="muted mt-3 text-[0.84rem] leading-relaxed">{storageError}</p>
             ) : storage ? (
               <>
                 <div className="mt-3.5 flex items-baseline justify-between gap-2">
-                  <span className="font-display tnum text-[1.7rem] font-semibold leading-none">{formatBytes(storage.usage)}</span>
-                  <span className="muted text-[0.76rem]">of ~{formatBytes(storage.quota)} available</span>
+                  <span className="font-display tnum text-[1.6rem] font-semibold leading-none">{formatBytes(storage.usage)}</span>
+                  <span className="muted text-[0.78rem]">of ~{formatBytes(storage.quota)} available</span>
                 </div>
                 <div className="mt-2 meter">
                   <span style={{ width: `${Math.max(2, usagePct)}%`, background: usagePct > 85 ? "var(--danger)" : "var(--accent)" }} />
@@ -580,7 +580,7 @@ export default function SettingsPage() {
                 <Skeleton className="h-14 w-full" />
               </div>
             )}
-            <div className="mt-3 flex items-center justify-between gap-2 border-t pt-3 text-[0.76rem]" style={{ borderColor: "var(--line)" }}>
+            <div className="mt-3 flex items-center justify-between gap-2 border-t pt-3 text-[0.78rem]" style={{ borderColor: "var(--line)" }}>
               <span className="muted">{localItemCount} local item{localItemCount === 1 ? "" : "s"} · IndexedDB</span>
               <span className="inline-flex items-center gap-1 font-semibold"><ShieldCheck size={13} style={{ color: "var(--mint-deep)" }} /> No upload</span>
             </div>
@@ -595,8 +595,8 @@ export default function SettingsPage() {
                   {backupBusy ? <RefreshCw size={18} className="animate-spin" /> : <Download size={18} />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[0.88rem] font-bold">{backupBusy ? "Packing your photos…" : "Download full backup (JSON)"}</span>
-                  <span className="muted block text-[0.74rem] leading-snug">Everything, photos included. Works with or without sync.</span>
+                  <span className="block text-[0.9rem] font-bold">{backupBusy ? "Packing your photos…" : "Download full backup (JSON)"}</span>
+                  <span className="muted block text-[0.78rem] leading-snug">Everything, photos included. Works with or without sync.</span>
                 </span>
               </button>
               <button type="button" className="link-row w-full text-left" onClick={() => importRef.current?.click()}>
@@ -604,8 +604,8 @@ export default function SettingsPage() {
                   <Upload size={18} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[0.88rem] font-bold">Import a backup (merge)</span>
-                  <span className="muted block text-[0.74rem] leading-snug">Adds records from the file; newest wins. Your current data stays.</span>
+                  <span className="block text-[0.9rem] font-bold">Import a backup (merge)</span>
+                  <span className="muted block text-[0.78rem] leading-snug">Adds records from the file; newest wins. Your current data stays.</span>
                 </span>
               </button>
               <input ref={importRef} type="file" accept="application/json,.json" className="sr-only" aria-label="Choose a Cheeky backup file to import" onChange={(e) => onImportFile(e.target.files?.[0])} />
@@ -627,7 +627,7 @@ export default function SettingsPage() {
                 <BellRing size={19} />
               </span>
               <div>
-                <h2 className="font-display text-[1.08rem] font-semibold leading-tight">Reminders & calendar file</h2>
+                <h2 className="font-display text-[1.05rem] font-semibold leading-tight">Reminders & calendar file</h2>
                 <p className="muted mt-1 text-[0.8rem] leading-relaxed">
                   Nothing pings you from a server here. Grab a recurring .ics for your calendar, or turn on gentle in-tab nudges.
                 </p>
@@ -642,7 +642,7 @@ export default function SettingsPage() {
           <section className="glass-tint p-5" data-reveal>
             <div className="flex items-center gap-2.5">
               <Sparkles size={19} style={{ color: "var(--accent)" }} />
-              <h2 className="font-display text-[1.15rem] font-semibold">The short version</h2>
+              <h2 className="font-display text-[1.2rem] font-semibold">The short version</h2>
             </div>
             <ul className="mt-3 space-y-2.5 text-[0.84rem] leading-relaxed">
               <li className="flex gap-2.5"><Check size={15} className="mt-1 flex-none" style={{ color: "var(--mint-deep)" }} /> <span>No account, no email, no ads, no analytics scripts, no third-party trackers.</span></li>

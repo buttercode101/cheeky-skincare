@@ -169,7 +169,7 @@ export default function ProductsPage() {
           )}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="faint text-[0.74rem]">Try:</span>
+          <span className="faint text-[0.78rem]">Try:</span>
           {["CeraVe", "The Ordinary", "sunscreen", "BHA"].map((s) => (
             <button key={s} type="button" className="chip transition-all hover:-translate-y-0.5 active:scale-95" onClick={() => setQuery(s)}>
               {s}
@@ -185,7 +185,7 @@ export default function ProductsPage() {
             {looksLikeInci ? (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5" style={{ background: "color-mix(in srgb, var(--mint) 10%, transparent)", border: "1px solid color-mix(in srgb, var(--mint) 26%, transparent)" }}>
                 <div className="min-w-0">
-                  <p className="text-[0.88rem] font-bold">That looks like an ingredient list</p>
+                  <p className="text-[0.9rem] font-bold">That looks like an ingredient list</p>
                   <p className="muted text-[0.8rem]">Skip the product hunt — we can analyse those ingredients directly.</p>
                 </div>
                 <button
@@ -203,10 +203,10 @@ export default function ProductsPage() {
             ) : (
               <>
                 <div className="mb-2.5 flex items-center justify-between gap-2">
-                  <h2 className="font-display text-[1.1rem] font-semibold">
+                  <h2 className="font-display text-[1.05rem] font-semibold">
                     Results {mergedResults.length > 0 && <span className="muted text-sm font-normal">({mergedResults.length})</span>}
                   </h2>
-                  <div className="flex items-center gap-2 text-[0.74rem]" style={{ color: "var(--muted)" }}>
+                  <div className="flex items-center gap-2 text-[0.78rem]" style={{ color: "var(--muted)" }}>
                     {remoteLoading && (
                       <span className="inline-flex items-center gap-1.5">
                         <span className="h-2 w-2 animate-pulse rounded-full" style={{ background: "var(--accent)" }} /> Searching Open Beauty Facts…
@@ -217,7 +217,7 @@ export default function ProductsPage() {
                 </div>
                 {mergedResults.length === 0 && !remoteLoading ? (
                   <div className="glass-flat px-4 py-5 text-center">
-                    <p className="text-[0.88rem] font-semibold">No matches for “{q}”.</p>
+                    <p className="text-[0.9rem] font-semibold">No matches for “{q}”.</p>
                     <p className="muted mt-1 text-[0.8rem] leading-relaxed">Fancy products aren&apos;t always in open databases. Add it manually or paste the INCI list and we&apos;ll do the rest.</p>
                     <button
                       type="button"
@@ -243,11 +243,11 @@ export default function ProductsPage() {
                         >
                           <ScoreRing value={a.score} size={52} stroke={5.5} color={scoreColor(a.score)} />
                           <span className="min-w-0 flex-1">
-                            <span className="faint block text-[0.7rem] font-bold uppercase tracking-[0.1em]">{c.brand}</span>
+                            <span className="faint block text-[0.72rem] font-bold uppercase tracking-[0.1em]">{c.brand}</span>
                             <span className="font-display block truncate text-[0.98rem] font-semibold leading-tight">{c.name}</span>
                             <span className="mt-1 flex flex-wrap items-center gap-1.5">
-                              <span className="chip !py-0.5 !text-[0.68rem]">{CATEGORY_LABELS[c.category] || "Product"}</span>
-                              <span className="faint text-[0.7rem]">{c.source === "seed" ? "Offline catalogue" : "Open Beauty Facts"}</span>
+                              <span className="chip !py-0.5 !text-[0.72rem]">{CATEGORY_LABELS[c.category] || "Product"}</span>
+                              <span className="faint text-[0.72rem]">{c.source === "seed" ? "Offline catalogue" : "Open Beauty Facts"}</span>
                             </span>
                           </span>
                           <ArrowRight size={16} className="flex-none" style={{ color: "var(--faint)" }} />
@@ -257,7 +257,7 @@ export default function ProductsPage() {
                   </div>
                 )}
                 {remoteError && !remoteLoading && (
-                  <p className="faint mt-3 flex items-center gap-1.5 text-[0.74rem]">
+                  <p className="faint mt-3 flex items-center gap-1.5 text-[0.78rem]">
                     <Barcode size={13} /> {remoteError} {localResults.length > 0 ? "Showing offline matches." : "You can still add it manually."}
                   </p>
                 )}
@@ -320,23 +320,23 @@ export default function ProductsPage() {
                       </span>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="faint truncate text-[0.7rem] font-bold uppercase tracking-[0.1em]">{p.brand}</p>
-                      <h3 className="font-display line-clamp-2 text-[1.06rem] font-semibold leading-tight">{p.name}</h3>
+                      <p className="faint truncate text-[0.72rem] font-bold uppercase tracking-[0.1em]">{p.brand}</p>
+                      <h3 className="font-display line-clamp-2 text-[1.05rem] font-semibold leading-tight">{p.name}</h3>
                     </div>
                     <ScoreRing value={a.score} size={58} stroke={6} color={scoreColor(a.score)} />
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
                     <TonePill tone={a.verdict.tone}>{a.verdict.label}</TonePill>
-                    <span className="chip !py-0.5 !text-[0.7rem]">{CATEGORY_LABELS[p.category]}</span>
+                    <span className="chip !py-0.5 !text-[0.72rem]">{CATEGORY_LABELS[p.category]}</span>
                   </div>
                   {a.flags.filter((f) => f.tone === "caution").length > 0 && (
-                    <p className="muted mt-2 text-[0.76rem] leading-snug">
+                    <p className="muted mt-2 text-[0.78rem] leading-snug">
                       Watch: {a.flags.filter((f) => f.tone === "caution").map((f) => f.label.toLowerCase()).join(", ")}
                     </p>
                   )}
                   <div className="mt-3 flex items-center justify-between gap-2 border-t pt-2.5" style={{ borderColor: "var(--line)" }}>
-                    <span className="faint text-[0.7rem]">{sourceLabel(p.source)}</span>
-                    <span className="inline-flex items-center gap-1 text-[0.74rem] font-semibold" style={{ color: "var(--accent-deep)" }}>
+                    <span className="faint text-[0.72rem]">{sourceLabel(p.source)}</span>
+                    <span className="inline-flex items-center gap-1 text-[0.78rem] font-semibold" style={{ color: "var(--accent-deep)" }}>
                       Open <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
                     </span>
                   </div>
@@ -354,7 +354,7 @@ export default function ProductsPage() {
               <Camera size={20} style={{ color: "var(--accent)" }} />
             </span>
             <div>
-              <h2 className="font-display text-[1.15rem] font-semibold">Got another product lurking in the bathroom?</h2>
+              <h2 className="font-display text-[1.2rem] font-semibold">Got another product lurking in the bathroom?</h2>
               <p className="muted text-[0.84rem]">Barcode, label photo or a copy-paste of the INCI list — all roads lead to clarity.</p>
             </div>
           </div>

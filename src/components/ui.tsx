@@ -522,10 +522,10 @@ export function ScoreBar({
   return (
     <div title={hint}>
       <div className="mb-1.5 flex items-baseline justify-between gap-2">
-        <span className="text-[0.82rem] font-semibold" style={{ color: "var(--ink-soft)" }}>
+        <span className="text-[0.84rem] font-semibold" style={{ color: "var(--ink-soft)" }}>
           {label}
         </span>
-        <span className="font-display tnum text-[0.95rem] font-semibold" style={{ color: col }}>
+        <span className="font-display tnum text-[0.9rem] font-semibold" style={{ color: col }}>
           {value}
         </span>
       </div>
@@ -574,7 +574,7 @@ export function TonePill({ tone, children }: { tone: "good" | "ok" | "watch" | "
   };
   const c = colors[tone] || colors.neutral;
   return (
-    <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.7rem] font-bold leading-none" style={{ background: c.bg, color: c.fg }}>
+    <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.72rem] font-bold leading-none" style={{ background: c.bg, color: c.fg }}>
       {tone === "good" ? <Check size={12} strokeWidth={3} /> : tone === "caution" ? <TriangleAlert size={12} /> : null}
       {children}
     </span>
@@ -629,8 +629,8 @@ export function SectionTitle({
   return (
     <div className={`mb-3 flex items-end justify-between gap-3 ${className}`}>
       <div>
-        <h2 className="font-display text-[1.35rem] font-semibold tracking-tight">{title}</h2>
-        {sub && <p className="muted mt-0.5 text-[0.82rem] leading-snug">{sub}</p>}
+        <h2 className="font-display text-[1.3rem] font-semibold tracking-tight">{title}</h2>
+        {sub && <p className="muted mt-0.5 text-[0.84rem] leading-snug">{sub}</p>}
       </div>
       {action}
     </div>
@@ -654,10 +654,10 @@ export function Stat({
     <div className="glass-flat px-4 py-3.5">
       <div className="flex items-center gap-2" style={{ color: accent || "var(--muted)" }}>
         {icon}
-        <span className="text-[0.7rem] font-bold uppercase tracking-[0.13em]">{label}</span>
+        <span className="text-[0.72rem] font-bold uppercase tracking-[0.13em]">{label}</span>
       </div>
-      <div className="font-display tnum mt-1.5 text-[1.7rem] font-semibold leading-none">{value}</div>
-      {sub && <div className="muted mt-1.5 text-[0.76rem] leading-snug">{sub}</div>}
+      <div className="font-display tnum mt-1.5 text-[1.6rem] font-semibold leading-none">{value}</div>
+      {sub && <div className="muted mt-1.5 text-[0.78rem] leading-snug">{sub}</div>}
     </div>
   );
 }
@@ -692,7 +692,7 @@ export function InlineError({ children }: { children: React.ReactNode }) {
   if (!children) return null;
   return (
     <div
-      className="flex items-start gap-2 rounded-2xl px-3.5 py-3 text-[0.82rem] leading-relaxed"
+      className="flex items-start gap-2 rounded-2xl px-3.5 py-3 text-[0.84rem] leading-relaxed"
       role="alert"
       style={{ background: "color-mix(in srgb, var(--danger) 12%, transparent)", border: "1px solid color-mix(in srgb, var(--danger) 30%, transparent)" }}
     >
@@ -712,7 +712,7 @@ export function Notice({
   const color = tone === "warn" ? "var(--lemon)" : tone === "tip" ? "var(--sky)" : tone === "good" ? "var(--mint)" : "var(--violet)";
   return (
     <div
-      className="flex items-start gap-2.5 rounded-2xl px-3.5 py-3 text-[0.82rem] leading-relaxed"
+      className="flex items-start gap-2.5 rounded-2xl px-3.5 py-3 text-[0.84rem] leading-relaxed"
       style={{ background: `color-mix(in srgb, ${color} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 26%, transparent)` }}
     >
       <span className="mt-0.5 flex-none" style={{ color }}>

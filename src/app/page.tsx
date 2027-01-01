@@ -213,10 +213,10 @@ export default function TodayPage() {
                   <span className="chip chip-accent">
                     <Sparkles size={13} /> Start here
                   </span>
-                  <h2 className="font-display mt-3 text-[1.7rem] font-semibold leading-tight sm:text-[2rem]">
+                  <h2 className="font-display mt-3 text-[1.6rem] font-semibold leading-tight sm:text-[2rem]">
                     Your skin story, minus the <span className="gradient-text">subscription plot twist.</span>
                   </h2>
-                  <p className="muted mt-2 max-w-xl text-[0.93rem] leading-relaxed">
+                  <p className="muted mt-2 max-w-xl text-[0.9rem] leading-relaxed">
                     Everything you need is free forever and works without an account. Your photos, products and routine stay in this browser — not on someone&apos;s ad server.
                   </p>
                 </div>
@@ -260,7 +260,7 @@ export default function TodayPage() {
                 >
                   <UserRound size={15} /> Personalise my skin profile (optional)
                 </button>
-                <span className="faint text-[0.75rem]">No card. No email. No “free trial” jump scare.</span>
+                <span className="faint text-[0.78rem]">No card. No email. No “free trial” jump scare.</span>
               </div>
             </section>
           )}
@@ -330,7 +330,7 @@ export default function TodayPage() {
                     <span className="chip chip-accent">
                       <ImagePlus size={13} /> Skin check-in
                     </span>
-                    <h2 className="font-display mt-3 text-[1.65rem] font-semibold leading-tight">Your first check-in takes 20 seconds.</h2>
+                    <h2 className="font-display mt-3 text-[1.6rem] font-semibold leading-tight">Your first check-in takes 20 seconds.</h2>
                     <p className="muted mt-2 text-[0.9rem] leading-relaxed">
                       Snap or upload a photo in decent light. We read glow, calm, evenness, texture, pores and spots right here on your device — then keep it as a before photo you can compare against later.
                     </p>
@@ -363,8 +363,8 @@ export default function TodayPage() {
             <Confetti fire={fire} />
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-[1.35rem] font-semibold tracking-tight">Today&apos;s routine</h2>
-                <p className="muted mt-0.5 text-[0.82rem]">
+                <h2 className="font-display text-[1.3rem] font-semibold tracking-tight">Today&apos;s routine</h2>
+                <p className="muted mt-0.5 text-[0.84rem]">
                   {hasRoutine
                     ? scheduled.am.length + scheduled.pm.length === 0
                       ? "Rest day — nothing scheduled. Enjoy it."
@@ -425,7 +425,7 @@ export default function TodayPage() {
                           <span className="flex items-center gap-1.5 text-[0.8rem] font-bold uppercase tracking-[0.1em]">
                             <span aria-hidden>{period === "AM" ? <Sun size={14} /> : <Moon size={14} />}</span> {period === "AM" ? "Morning" : "Evening"}
                           </span>
-                          <span className="muted tnum text-[0.74rem] font-semibold">
+                          <span className="muted tnum text-[0.78rem] font-semibold">
                             {done}/{ids.length}
                           </span>
                         </div>
@@ -445,7 +445,7 @@ export default function TodayPage() {
                                   <Check size={17} strokeWidth={3.2} />
                                 </button>
                                 <div className="min-w-0 flex-1">
-                                  <div className="truncate text-[0.88rem] font-semibold" style={{ textDecoration: isDone ? "line-through" : "none", opacity: isDone ? 0.6 : 1 }}>
+                                  <div className="truncate text-[0.9rem] font-semibold" style={{ textDecoration: isDone ? "line-through" : "none", opacity: isDone ? 0.6 : 1 }}>
                                     <span className="mr-1.5 inline-flex align-middle" aria-hidden>
                                       <StepGlyph category={s.category} size={15} style={{ color: "var(--muted)" }} />
                                     </span>
@@ -471,7 +471,7 @@ export default function TodayPage() {
                     </Link>
                   </div>
                 ) : (
-                  <p className="faint mt-3 text-center text-[0.74rem]">
+                  <p className="faint mt-3 text-center text-[0.78rem]">
                     {todayDone(totalDone)} {totalDone === 0 ? "Tap your first step whenever you're ready." : totalDone >= totalSteps - 1 ? "One left. Finish line in sight." : "Future you says thanks."}
                   </p>
                 )}
@@ -480,7 +480,7 @@ export default function TodayPage() {
           </section>
 
           <div className="flex items-center justify-between md:hidden">
-            <span className="faint text-[0.76rem]">Small steps. Zero subscription.</span>
+            <span className="faint text-[0.78rem]">Small steps. Zero subscription.</span>
             <Link href="/progress" className="btn btn-ghost btn-sm">
               Progress <ArrowRight size={14} />
             </Link>
@@ -495,8 +495,8 @@ export default function TodayPage() {
               <div>
                 <p className="kicker">Consistency</p>
                 <div className="mt-1.5 flex items-baseline gap-2">
-                  <span className="font-display tnum text-[2.6rem] font-semibold leading-none">{streak}</span>
-                  <span className="muted text-[0.86rem] font-medium">day{streak === 1 ? "" : "s"} in a row</span>
+                  <span className="font-display tnum text-[2.5rem] font-semibold leading-none">{streak}</span>
+                  <span className="muted text-[0.84rem] font-medium">day{streak === 1 ? "" : "s"} in a row</span>
                 </div>
               </div>
               <div className="grid h-11 w-11 place-items-center rounded-2xl" style={{ background: "color-mix(in srgb, var(--peach) 18%, transparent)", color: "var(--peach)" }}>
@@ -524,12 +524,12 @@ export default function TodayPage() {
                         "--i": week.findIndex((x) => x.dateKey === d.dateKey),
                       } as React.CSSProperties}
                     >
-                      <span className="text-[0.7rem] font-bold" style={{ color: d.ratio >= 1 ? "var(--bg)" : d.ratio > 0 ? "var(--ink)" : "var(--faint)" }}>
+                      <span className="text-[0.72rem] font-bold" style={{ color: d.ratio >= 1 ? "var(--bg)" : d.ratio > 0 ? "var(--ink)" : "var(--faint)" }}>
                         {d.done > 0 ? d.done : ""}
                       </span>
                       {d.hasPhoto && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full" style={{ background: "var(--accent)" }} />}
                     </div>
-                    <span className="text-[0.68rem] font-semibold" style={{ color: isToday ? "var(--ink)" : "var(--faint)" }}>
+                    <span className="text-[0.72rem] font-semibold" style={{ color: isToday ? "var(--ink)" : "var(--faint)" }}>
                       {dayName(d.dateKey).slice(0, 1)}
                     </span>
                   </div>
@@ -571,7 +571,7 @@ export default function TodayPage() {
                     <span className={`inline-flex ${active ? "pop-in" : ""}`} style={{ color: active ? "var(--accent)" : "var(--muted)" }}>
                       <MoodIcon size={22} strokeWidth={1.9} aria-hidden="true" />
                     </span>
-                    <span className="text-[0.68rem] font-semibold" style={{ color: active ? "var(--ink)" : "var(--muted)" }}>
+                    <span className="text-[0.72rem] font-semibold" style={{ color: active ? "var(--ink)" : "var(--muted)" }}>
                       {m.label}
                     </span>
                   </button>
@@ -611,15 +611,15 @@ export default function TodayPage() {
               <Link href="/products" className="mt-3 flex items-center gap-3" style={{ textDecoration: "none", color: "inherit" }}>
                 <ScoreRing value={spotlightAnalysis.score} size={64} stroke={6} />
                 <div className="min-w-0 flex-1">
-                  <p className="faint text-[0.7rem] font-semibold uppercase tracking-[0.1em]">{shelfSpotlight.brand}</p>
-                  <p className="font-display truncate text-[1.02rem] font-semibold leading-tight">{shelfSpotlight.name}</p>
+                  <p className="faint text-[0.72rem] font-semibold uppercase tracking-[0.1em]">{shelfSpotlight.brand}</p>
+                  <p className="font-display truncate text-[0.98rem] font-semibold leading-tight">{shelfSpotlight.name}</p>
                   <p className="muted mt-0.5 text-[0.78rem]">{spotlightAnalysis.verdict.label} for your skin profile</p>
                 </div>
                 <ChevronRight size={18} style={{ color: "var(--faint)" }} />
               </Link>
             ) : (
               <div className="mt-3">
-                <p className="muted text-[0.85rem] leading-relaxed">
+                <p className="muted text-[0.84rem] leading-relaxed">
                   Scan a barcode, snap a label or paste an INCI list. We&apos;ll explain the ingredients that matter — and quietly flag anything that clashes with your skin.
                 </p>
                 <Link href="/products/scan" className="btn btn-sm btn-mint mt-3">
@@ -635,7 +635,7 @@ export default function TodayPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="kicker">The cheeky promise</p>
-                <h2 className="font-display mt-1.5 text-[1.35rem] font-semibold leading-tight">
+                <h2 className="font-display mt-1.5 text-[1.3rem] font-semibold leading-tight">
                   Free forever. <br /> No account. No nonsense.
                 </h2>
               </div>

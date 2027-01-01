@@ -228,8 +228,8 @@ export default function ScanPage() {
                     <span className="scan-corner br !bottom-2 !right-2 !h-4 !w-4" />
                   </div>
                 </div>
-                <h2 className="font-display text-[1.55rem] font-semibold">Drop a face pic here</h2>
-                <p className="muted mt-1.5 max-w-sm text-[0.88rem] leading-relaxed">
+                <h2 className="font-display text-[1.5rem] font-semibold">Drop a face pic here</h2>
+                <p className="muted mt-1.5 max-w-sm text-[0.9rem] leading-relaxed">
                   Or use the buttons below. Front-facing, no filter, decent light — that&apos;s the whole brief.
                 </p>
                 <div className="mt-5 flex w-full flex-col justify-center gap-2 sm:flex-row">
@@ -240,7 +240,7 @@ export default function ScanPage() {
                     <ImagePlus size={19} /> Choose from device
                   </button>
                 </div>
-                <p className="faint mt-4 inline-flex items-center gap-1.5 text-[0.74rem]">
+                <p className="faint mt-4 inline-flex items-center gap-1.5 text-[0.78rem]">
                   <Lock size={12} /> On-device analysis. No upload. Free forever.
                 </p>
               </div>
@@ -251,7 +251,7 @@ export default function ScanPage() {
               )}
               {photos.length > 0 && (
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-3" style={{ background: "var(--chip)" }}>
-                  <p className="text-[0.82rem]">
+                  <p className="text-[0.84rem]">
                     You already have <strong>{photos.length}</strong> check-in{photos.length === 1 ? "" : "s"}. Another one adds to your timeline.
                   </p>
                   <Link href="/progress" className="btn btn-ghost btn-sm">
@@ -267,7 +267,7 @@ export default function ScanPage() {
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div>
                   <p className="kicker">Step 2 of 2</p>
-                  <h2 className="font-display mt-1 text-[1.45rem] font-semibold">Looking good. Ready when you are.</h2>
+                  <h2 className="font-display mt-1 text-[1.5rem] font-semibold">Looking good. Ready when you are.</h2>
                 </div>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={reset}>
                   <ArrowLeft size={15} /> Retake
@@ -288,7 +288,7 @@ export default function ScanPage() {
                       "Natural light, no harsh shadows",
                       "Bare skin, no makeup or filters",
                     ].map((tip) => (
-                      <div key={tip} className="flex items-start gap-2 text-[0.83rem] leading-snug">
+                      <div key={tip} className="flex items-start gap-2 text-[0.84rem] leading-snug">
                         <span className="mt-0.5 grid h-4 w-4 flex-none place-items-center rounded-full" style={{ background: "color-mix(in srgb, var(--mint) 24%, transparent)", color: "var(--mint-deep)" }}>
                           <Check size={10} strokeWidth={3.2} />
                         </span>
@@ -301,7 +301,7 @@ export default function ScanPage() {
                   </label>
                   <textarea
                     id="scan-note"
-                    className="textarea !min-h-[84px] flex-1 text-[0.86rem]"
+                    className="textarea !min-h-[84px] flex-1 text-[0.84rem]"
                     placeholder="New serum? Bad sleep? Hormonal week? Skin says thank you for the context."
                     value={note}
                     maxLength={280}
@@ -360,7 +360,7 @@ export default function ScanPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="kicker">Check-in saved</p>
-                  <h2 className="font-display mt-1 text-[1.7rem] font-semibold">
+                  <h2 className="font-display mt-1 text-[1.6rem] font-semibold">
                     {scoreWord(result.overall)} <span className="gradient-text">— here&apos;s the read.</span>
                   </h2>
                   <p className="muted mt-1 text-[0.84rem]">
@@ -391,7 +391,7 @@ export default function ScanPage() {
 
               <div className="mt-5 space-y-2">
                 {result.analysis.notes.map((n, i) => (
-                  <div key={i} className="flex items-start gap-2.5 text-[0.86rem] leading-relaxed">
+                  <div key={i} className="flex items-start gap-2.5 text-[0.84rem] leading-relaxed">
                     <span className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: "var(--accent)" }} />
                     <span>{n}</span>
                   </div>
@@ -433,8 +433,8 @@ export default function ScanPage() {
         <aside className="space-y-4 lg:col-span-4">
           <section data-reveal className="glass card-pad rise rise-1">
             <p className="kicker">The 20-second brief</p>
-            <h2 className="font-display mt-1.5 text-[1.25rem] font-semibold">How to get a useful read</h2>
-            <ul className="mt-3 space-y-3 text-[0.85rem] leading-relaxed">
+            <h2 className="font-display mt-1.5 text-[1.3rem] font-semibold">How to get a useful read</h2>
+            <ul className="mt-3 space-y-3 text-[0.84rem] leading-relaxed">
               <li className="flex gap-3">
                 <span className="grid h-8 w-8 flex-none place-items-center rounded-xl" style={{ background: "color-mix(in srgb, var(--lemon) 22%, transparent)", color: "var(--warn)" }}>
                   <Sun size={16} />

@@ -66,6 +66,23 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-10: 2.5rem;
+  /* Type scale — one ramp everywhere, 5 sizes + display steps */
+  --text-meta: 0.72rem;
+  --text-caption: 0.78rem;
+  --text-small: 0.84rem;
+  --text-body: 0.9rem;
+  --text-lead: 0.98rem;
+  --text-title-sm: 1.05rem;
+  --text-title: 1.2rem;
+  --text-section: 1.3rem;
+  --text-feature: 1.5rem;
+  /* Shape & control scale */
+  --radius-card: 28px;
+  --radius-inner: 24px;
+  --radius-control: 16px;
+  --radius-sheet: 30px;
+  --control-h: 48px;
+  --control-h-sm: 40px;
   color-scheme: light;
 }
 
@@ -121,14 +138,6 @@
   --score-mixed: #ceb16e;
   --score-watch: #d09b7e;
   --score-poor: #e28f87;
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
   color-scheme: dark;
 }
 
@@ -367,7 +376,7 @@ button, a, input, select, textarea {
   background: var(--glass-fallback);
   border: 1px solid var(--glass-edge);
   box-shadow: var(--glass-shadow), var(--glass-inset);
-  border-radius: 28px;
+  border-radius: var(--radius-card);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
@@ -396,7 +405,8 @@ button, a, input, select, textarea {
     opacity: 0.85;
   }
 }
-.glass > :not(.absolute) { position: relative; z-index: 1; }
+.glass > :not(.absolute):not(.route-sweep) { position: relative; z-index: 1; }
+.glass > .route-sweep { position: absolute; z-index: 2; }
 .glass-strong {
   background: var(--glass-fallback);
   border-color: var(--glass-edge);
@@ -414,7 +424,7 @@ button, a, input, select, textarea {
   background: var(--glass-soft);
   border: 1px solid var(--glass-border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 28px -22px rgba(0, 0, 0, 0.5);
-  border-radius: 22px;
+  border-radius: var(--radius-inner);
 }
 .glass-flat {
   background: linear-gradient(150deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.045) 58%, rgba(255, 255, 255, 0.07));
@@ -429,7 +439,7 @@ button, a, input, select, textarea {
     linear-gradient(150deg, color-mix(in srgb, var(--violet) 12%, transparent), transparent 46%, color-mix(in srgb, var(--mint) 10%, transparent) 100%),
     var(--glass);
   border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--glass-border));
-  border-radius: 24px;
+  border-radius: var(--radius-card);
   box-shadow: var(--glass-shadow), var(--glass-inset),
     inset 0 0 44px -22px color-mix(in srgb, var(--accent) 45%, transparent);
 }
@@ -443,7 +453,7 @@ button, a, input, select, textarea {
 
 .card-pad { padding: 1.25rem; }
 @media (min-width: 768px) {
-  .card-pad { padding: 1.6rem; }
+  .card-pad { padding: 1.5rem; }
 }
 
 .hairline { border-top: 1px solid var(--line); }
@@ -466,13 +476,13 @@ button, a, input, select, textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
+  gap: 0.55rem;
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   font-weight: 650;
-  font-size: 0.92rem;
+  font-size: var(--text-body);
   line-height: 1.1;
   padding: var(--space-4) var(--space-5);
-  border-radius: 16px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--glass-border);
   background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 9%, transparent), color-mix(in srgb, var(--ink) 3%, transparent));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 24px -18px rgba(0, 0, 0, 0.55);
@@ -539,8 +549,8 @@ button, a, input, select, textarea {
 }
 .btn-ghost:hover { background: var(--chip); }
 .btn-outline { background: transparent; }
-.btn-sm { padding: var(--space-3) var(--space-4); font-size: 0.82rem; min-height: 38px; border-radius: 12px; }
-.btn-lg { padding: calc(var(--space-5) + 0.1rem) calc(var(--space-6) + 0.1rem); font-size: 1rem; border-radius: 18px; min-height: 54px; }
+.btn-sm { padding: var(--space-3) var(--space-4); font-size: var(--text-small); min-height: var(--control-h-sm); border-radius: 12px; }
+.btn-lg { padding: calc(var(--space-5) + 0.1rem) calc(var(--space-6) + 0.1rem); font-size: var(--text-lead); border-radius: 18px; min-height: 54px; }
 .btn-icon { padding: 0; width: 44px; height: 44px; min-height: 44px; border-radius: 15px; flex: none; }
 .btn-icon.btn-sm { width: 36px; height: 36px; min-height: 36px; border-radius: 12px; }
 .btn-danger { color: var(--danger); }
@@ -556,7 +566,7 @@ button, a, input, select, textarea {
   background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 8%, transparent), color-mix(in srgb, var(--ink) 3%, transparent));
   border: 1px solid var(--chip-border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   font-weight: 600;
   color: var(--ink-soft);
   line-height: 1.15;
@@ -575,7 +585,7 @@ button, a, input, select, textarea {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 18px -14px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .kicker {
-  font-size: 0.7rem;
+  font-size: var(--text-meta);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -583,7 +593,7 @@ button, a, input, select, textarea {
 }
 .label {
   display: block;
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   font-weight: 650;
   color: var(--muted);
   margin-bottom: 0.4rem;
@@ -593,11 +603,11 @@ button, a, input, select, textarea {
   width: 100%;
   background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 6%, transparent), color-mix(in srgb, var(--ink) 2.5%, transparent));
   border: 1px solid var(--chip-border);
-  border-radius: 16px;
+  border-radius: var(--radius-control);
   color: var(--ink);
-  font-size: 0.94rem;
+  font-size: var(--text-body);
   padding: var(--space-4) calc(var(--space-4) + 0.1rem);
-  min-height: 48px;
+  min-height: var(--control-h);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 8px 18px -14px rgba(0, 0, 0, 0.45);
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
   outline: none;
@@ -634,7 +644,7 @@ button, a, input, select, textarea {
   .app-main { padding-bottom: calc(var(--space-6) * 8); }
 }
 .page-head { padding: var(--space-5) 0 var(--space-5); }
-.page-title { font-size: clamp(2rem, 6vw, 2.9rem); font-weight: 650; letter-spacing: -0.02em; }
+.page-title { font-size: clamp(2rem, 5.4vw, 2.85rem); font-weight: 650; letter-spacing: -0.025em; }
 .page-sub { color: var(--muted); margin-top: var(--space-2); font-size: 0.98rem; line-height: 1.55; max-width: 46rem; }
 
 .grid-cards { display: grid; gap: var(--space-4); }
@@ -693,7 +703,7 @@ button, a, input, select, textarea {
   padding: var(--space-2) var(--space-1) var(--space-2);
   border-radius: 20px;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: var(--text-meta);
   font-weight: 650;
   letter-spacing: 0.01em;
   transition: color 0.2s, background 0.2s, transform 0.2s;
@@ -748,7 +758,7 @@ button, a, input, select, textarea {
 .dock-fab:hover { transform: translateY(-3px) rotate(-4deg); }
 .dock-fab:active { transform: scale(0.93); }
 .dock-fab-label {
-  font-size: 0.68rem;
+  font-size: var(--text-meta);
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0.02em;
@@ -956,7 +966,7 @@ button, a, input, select, textarea {
   box-shadow: var(--glass-shadow);
   -webkit-backdrop-filter: blur(30px) saturate(180%);
   backdrop-filter: blur(30px) saturate(180%);
-  font-size: 0.86rem;
+  font-size: var(--text-small);
   line-height: 1.4;
   animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -988,7 +998,7 @@ button, a, input, select, textarea {
   max-height: min(90dvh, 860px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 30px 30px 0 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: var(--glass-strong);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow), var(--glass-inset), 0 0 90px -40px color-mix(in srgb, var(--accent) 45%, transparent);
@@ -998,7 +1008,7 @@ button, a, input, select, textarea {
   padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
 }
 @media (min-width: 640px) {
-  .sheet-panel { border-radius: 30px; padding: var(--space-6); padding-bottom: var(--space-6); }
+  .sheet-panel { border-radius: var(--radius-sheet); padding: var(--space-6); padding-bottom: var(--space-6); }
 }
 .sheet-grip {
   width: 42px;
@@ -1089,6 +1099,11 @@ button, a, input, select, textarea {
   background: var(--ink);
   color: var(--bg);
   box-shadow: 0 8px 18px -10px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.seg-tab-ico { display: inline-flex; align-items: center; }
+@media (max-width: 400px) {
+  .seg-tab-ico { display: none; }
+  .segment button { padding-left: 0.55rem; padding-right: 0.55rem; }
 }
 
 /* Toggle switch */
@@ -1938,6 +1953,8 @@ h1, h2, h3, .font-display {
   }
 }
 @media (pointer: coarse) {
+  .btn-sm { min-height: 44px; padding-top: 0.65rem; padding-bottom: 0.65rem; }
+  a.chip, button.chip, label.chip { min-height: 44px; padding-inline: 0.9rem; }
   .check-btn { width: 44px; height: 44px; }
   .segment button { min-height: 44px; padding-left: 0.5rem; padding-right: 0.5rem; }
   button.chip { min-height: 44px; }
