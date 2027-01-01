@@ -3,24 +3,31 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  Annoyed,
   ArrowRight,
+  BedDouble,
   Camera,
   Check,
   ChevronRight,
-  Cloud,
   Droplets,
   Flame,
   FlaskConical,
+  Frown,
   ImagePlus,
   Leaf,
   ListChecks,
+  Meh,
+  Moon,
   ScanFace,
   ShieldCheck,
+  Smile,
   Sparkles,
+  Sun,
   UserRound,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import ProfileSheet from "@/components/ProfileSheet";
+import { StepGlyph } from "@/components/StepGlyph";
 import {
   Confetti,
   EmptyState,
@@ -36,16 +43,7 @@ import { dayName, formatMedium, greeting, relativeDay, todayKey, shiftKey } from
 import { adherenceWindow, computeStreak, orderedSteps, stepsForDate } from "@/lib/routine";
 import { analyzeProduct } from "@/lib/ingredients";
 
-const STEP_EMOJI: Record<string, string> = {
-  cleanse: "🫧",
-  tone: "💧",
-  treat: "✨",
-  eye: "👁️",
-  moisturize: "☁️",
-  spf: "☀️",
-  oil: "🌿",
-  mask: "🎭",
-};
+const MOOD_ICONS = { 1: Frown, 2: Annoyed, 3: Meh, 4: Smile, 5: Sparkles } as const;
 
 export default function TodayPage() {
   const app = useApp();
@@ -122,7 +120,7 @@ export default function TodayPage() {
       const newDone = totalDone + 1;
       if (totalSteps > 0 && newDone === totalSteps) {
         setFire((x) => x + 1);
-        toast("Full house. Every step ticked. Your skin is taking notes. 💅", "success");
+        toast("Full house. Every step ticked. Your skin is taking notes.", "success");
       }
     }
   };
@@ -208,7 +206,7 @@ export default function TodayPage() {
           {/* First-run onboarding */}
           {!hasAnything && (
             <section className="glass card-pad rise rise-1 relative overflow-hidden">
-              <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-60" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%)" }} />
+              <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-60" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)" }} />
               <span className="chip chip-accent">
                 <Sparkles size={13} /> Start here
               </span>
@@ -318,7 +316,7 @@ export default function TodayPage() {
               </div>
             ) : (
               <div className="glass card-pad relative overflow-hidden">
-                <div className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full opacity-50" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--violet) 50%, transparent), transparent 70%)" }} />
+                <div className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full opacity-50" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)" }} />
                 <div className="flex flex-wrap items-center justify-between gap-5">
                   <div className="min-w-0 max-w-lg">
                     <span className="chip chip-accent">
@@ -352,7 +350,7 @@ export default function TodayPage() {
                     }}
                     className="floaty relative hidden h-32 w-32 flex-none place-items-center rounded-[2rem] sm:grid"
                     style={{
-                      background: "linear-gradient(145deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--violet) 26%, transparent))",
+                      background: "linear-gradient(145deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--ink) 3%, transparent))",
                       border: "1px solid var(--glass-border)",
                     }}
                     aria-label="Personalise your skin profile"
@@ -404,7 +402,7 @@ export default function TodayPage() {
               />
             ) : totalSteps === 0 ? (
               <div className="glass-flat px-4 py-5 text-center">
-                <p className="text-3xl">🛋️</p>
+                <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl" style={{ background: "var(--chip)", color: "var(--muted)" }}><BedDouble size={22} strokeWidth={1.8} aria-hidden="true" /></span>
                 <p className="font-display mt-2 text-lg font-semibold">Rest day, officially</p>
                 <p className="muted mt-1 text-[0.84rem]">Nothing is scheduled for {dayName(today)}. Your barrier is chilling.</p>
               </div>
@@ -420,7 +418,7 @@ export default function TodayPage() {
                       <div key={period} className="glass-flat p-3">
                         <div className="mb-2 flex items-center justify-between px-1">
                           <span className="flex items-center gap-1.5 text-[0.8rem] font-bold uppercase tracking-[0.1em]">
-                            <span aria-hidden>{period === "AM" ? "☀️" : "🌙"}</span> {period === "AM" ? "Morning" : "Evening"}
+                            <span aria-hidden>{period === "AM" ? <Sun size={14} /> : <Moon size={14} />}</span> {period === "AM" ? "Morning" : "Evening"}
                           </span>
                           <span className="muted tnum text-[0.74rem] font-semibold">
                             {done}/{ids.length}
@@ -443,8 +441,8 @@ export default function TodayPage() {
                                 </button>
                                 <div className="min-w-0 flex-1">
                                   <div className="truncate text-[0.88rem] font-semibold" style={{ textDecoration: isDone ? "line-through" : "none", opacity: isDone ? 0.6 : 1 }}>
-                                    <span className="mr-1" aria-hidden>
-                                      {STEP_EMOJI[s.category] || "✨"}
+                                    <span className="mr-1.5 inline-flex align-middle" aria-hidden>
+                                      <StepGlyph category={s.category} size={15} style={{ color: "var(--muted)" }} />
                                     </span>
                                     {s.name}
                                   </div>
@@ -461,7 +459,7 @@ export default function TodayPage() {
                 {allDone ? (
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-3" style={{ background: "color-mix(in srgb, var(--mint) 12%, transparent)", border: "1px solid color-mix(in srgb, var(--mint) 30%, transparent)" }}>
                     <p className="text-[0.84rem] font-semibold">
-                      ✨ {totalDone} for {totalDone}. Routine complete — go be smug about it.
+                      {totalDone} for {totalDone}. Routine complete — go be smug about it.
                     </p>
                     <Link href="/progress" className="btn btn-ghost btn-sm">
                       Log a check-in <ChevronRight size={14} />
@@ -513,14 +511,14 @@ export default function TodayPage() {
                         background: d.rest
                           ? "var(--track)"
                           : d.ratio >= 1
-                            ? "linear-gradient(160deg, #8ff2e2, #4fdfc8)"
+                            ? "var(--mint-deep)"
                             : d.ratio > 0
                               ? `linear-gradient(to top, color-mix(in srgb, var(--mint) 55%, transparent) ${Math.round(d.ratio * 100)}%, var(--track) ${Math.round(d.ratio * 100)}%)`
                               : "var(--track)",
                         border: isToday ? "1.5px solid var(--ink)" : "1px solid var(--chip-border)",
                       }}
                     >
-                      <span className="text-[0.66rem] font-bold" style={{ color: d.ratio >= 1 ? "#062a26" : d.ratio > 0 ? "var(--ink)" : "var(--faint)" }}>
+                      <span className="text-[0.66rem] font-bold" style={{ color: d.ratio >= 1 ? "var(--bg)" : d.ratio > 0 ? "var(--ink)" : "var(--faint)" }}>
                         {d.done > 0 ? d.done : ""}
                       </span>
                       {d.hasPhoto && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full" style={{ background: "var(--accent)" }} />}
@@ -550,20 +548,23 @@ export default function TodayPage() {
             <div className="mt-3 flex justify-between gap-1.5">
               {MOODS.map((m) => {
                 const active = feelingToday?.mood === m.value;
+                const MoodIcon = MOOD_ICONS[m.value];
                 return (
                   <button
                     key={m.value}
                     type="button"
                     onClick={() => onMood(m.value)}
                     aria-pressed={active}
-                    aria-label={`${m.label}: ${m.face}`}
-                    className="flex flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2.5 transition-all active:scale-90"
+                    aria-label={`${m.label} mood`}
+                    className="flex flex-1 flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 transition-all active:scale-90"
                     style={{
-                      background: active ? "linear-gradient(150deg, color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--violet) 22%, transparent))" : "var(--chip)",
+                      background: active ? "color-mix(in srgb, var(--accent) 14%, transparent)" : "var(--chip)",
                       border: `1px solid ${active ? "color-mix(in srgb, var(--accent) 55%, transparent)" : "var(--chip-border)"}`,
                     }}
                   >
-                    <span className={`text-[1.5rem] leading-none ${active ? "pop-in" : ""}`}>{m.face}</span>
+                    <span className={`inline-flex ${active ? "pop-in" : ""}`} style={{ color: active ? "var(--accent)" : "var(--muted)" }}>
+                      <MoodIcon size={22} strokeWidth={1.9} aria-hidden="true" />
+                    </span>
                     <span className="text-[0.62rem] font-semibold" style={{ color: active ? "var(--ink)" : "var(--muted)" }}>
                       {m.label}
                     </span>
@@ -624,7 +625,7 @@ export default function TodayPage() {
 
           {/* Manifesto / free sticker */}
           <section className="glass-tint relative overflow-hidden p-5 rise rise-4">
-            <div className="pointer-events-none absolute -bottom-10 -right-8 h-36 w-36 rounded-full opacity-40" style={{ background: "radial-gradient(circle, var(--lemon), transparent 70%)" }} />
+            <div className="pointer-events-none absolute -bottom-10 -right-8 h-36 w-36 rounded-full opacity-40" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)" }} />
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="kicker">The cheeky promise</p>

@@ -141,11 +141,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const prefersLight = typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: light)").matches;
     const resolved: "dark" | "light" = pref === "system" ? (prefersLight ? "light" : "dark") : pref;
     const root = document.documentElement;
+    root.classList.add("theme-switching");
     root.classList.toggle("dark", resolved === "dark");
     root.style.colorScheme = resolved;
+    window.setTimeout(() => root.classList.remove("theme-switching"), 80);
     setResolvedTheme(resolved);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", resolved === "dark" ? "#0b0912" : "#f6f0f6");
+    if (meta) meta.setAttribute("content", resolved === "dark" ? "#0b0b0d" : "#f4f2ed");
   }, []);
 
   const setTheme = useCallback(

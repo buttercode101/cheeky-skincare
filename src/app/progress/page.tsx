@@ -544,14 +544,14 @@ export default function ProgressPage() {
       >
         {detailPhoto && (
           <div className="space-y-4">
-            <div className="relative overflow-hidden rounded-3xl" style={{ background: "#07050c", border: "1px solid var(--glass-border)" }}>
+            <div className="relative overflow-hidden rounded-3xl" style={{ background: "#0a0a0c", border: "1px solid var(--glass-border)" }}>
               {detailSrc.src ? (
                 <img src={detailSrc.src} alt={`Check-in from ${formatShort(detailPhoto.dateKey)}`} className="max-h-[46dvh] w-full object-contain" />
               ) : (
                 <div className="grid h-56 place-items-center"><ImageOff /></div>
               )}
               {detailPhoto.overall >= 0 && (
-                <div className="absolute right-3 top-3 rounded-2xl px-3 py-2 text-center" style={{ background: "rgba(10,8,18,0.72)", color: "white", backdropFilter: "blur(10px)" }}>
+                <div className="absolute right-3 top-3 rounded-2xl px-3 py-2 text-center" style={{ background: "rgba(10,10,12,0.72)", color: "white", backdropFilter: "blur(10px)" }}>
                   <div className="font-display tnum text-2xl font-semibold leading-none">{detailPhoto.overall}</div>
                   <div className="text-[0.6rem] font-bold uppercase tracking-[0.14em] opacity-70">overall</div>
                 </div>

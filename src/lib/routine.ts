@@ -418,7 +418,6 @@ export interface RoutineTemplate {
   id: string;
   name: string;
   tagline: string;
-  emoji: string;
   steps: {
     period: Period;
     name: string;
@@ -433,7 +432,6 @@ export const ROUTINE_TEMPLATES: RoutineTemplate[] = [
     id: "bare-minimum",
     name: "Bare minimum",
     tagline: "Cleanse, moisturise, SPF. The non-negotiables.",
-    emoji: "🫧",
     steps: [
       { period: "AM", name: "Gentle cleanse", category: "cleanse", days: EVERY_DAY, notes: "A splash of water or a gentle cleanser." },
       { period: "AM", name: "Moisturiser", category: "moisturize", days: EVERY_DAY },
@@ -446,7 +444,6 @@ export const ROUTINE_TEMPLATES: RoutineTemplate[] = [
     id: "glow-getter",
     name: "Glow getter",
     tagline: "Brightening in the morning, hydration at night.",
-    emoji: "✨",
     steps: [
       { period: "AM", name: "Gentle cleanse", category: "cleanse", days: EVERY_DAY },
       { period: "AM", name: "Vitamin C serum", category: "treat", days: EVERY_DAY, notes: "Start with 3–4 mornings a week if your skin is reactive." },
@@ -461,7 +458,6 @@ export const ROUTINE_TEMPLATES: RoutineTemplate[] = [
     id: "breakout-busters",
     name: "Breakout busters",
     tagline: "Congestion-focused, without stripping your barrier.",
-    emoji: "🎯",
     steps: [
       { period: "AM", name: "Gentle cleanse", category: "cleanse", days: EVERY_DAY },
       { period: "AM", name: "Niacinamide serum", category: "treat", days: EVERY_DAY, notes: "Helps calm oiliness and redness." },
@@ -476,7 +472,6 @@ export const ROUTINE_TEMPLATES: RoutineTemplate[] = [
     id: "barrier-rehab",
     name: "Barrier rehab",
     tagline: "For skin that's had enough. Calm, hydrate, repeat.",
-    emoji: "🧸",
     steps: [
       { period: "AM", name: "Rinse with lukewarm water", category: "cleanse", days: EVERY_DAY, notes: "No cleanser needed if your skin feels tight in the morning." },
       { period: "AM", name: "Ceramide moisturiser", category: "moisturize", days: EVERY_DAY },
@@ -550,7 +545,7 @@ export function buildIcs(steps: RoutineStep[], profileName?: string): string {
       `DTSTART:${fmt(start)}`,
       `DTEND:${fmt(end)}`,
       `RRULE:FREQ=WEEKLY;BYDAY=${byDay}`,
-      `SUMMARY:${period === "AM" ? "☀️" : "🌙"} Cheeky ${period} skincare (${ps.length} step${ps.length === 1 ? "" : "s"})`,
+      `SUMMARY:Cheeky ${period} skincare (${ps.length} step${ps.length === 1 ? "" : "s"})`,
       `DESCRIPTION:${ps.map((s) => `• ${s.name}`).join("\\n")}${profileName ? `\\n\\n— ${profileName}'s Cheeky routine` : ""}`,
       "BEGIN:VALARM",
       "TRIGGER:-PT5M",

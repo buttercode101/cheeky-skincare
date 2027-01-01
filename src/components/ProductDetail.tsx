@@ -269,8 +269,8 @@ export default function ProductDetail({
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <select className="select" value={period} onChange={(e) => setPeriod(e.target.value as Period)} aria-label="Routine period">
-                  <option value="AM">☀️ Morning</option>
-                  <option value="PM">🌙 Evening</option>
+                  <option value="AM">Morning (AM)</option>
+                  <option value="PM">Evening (PM)</option>
                 </select>
                 <select className="select" value={category} onChange={(e) => setCategory(e.target.value as StepCategory)} aria-label="Step type">
                   {STEP_ORDER.map((c) => (

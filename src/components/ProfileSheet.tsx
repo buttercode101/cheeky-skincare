@@ -97,7 +97,7 @@ export default function ProfileSheet({
                   aria-pressed={active}
                   className="rounded-2xl px-3.5 py-3 text-left transition-all active:scale-[0.97]"
                   style={{
-                    background: active ? "linear-gradient(140deg, color-mix(in srgb, var(--accent) 32%, transparent), color-mix(in srgb, var(--violet) 24%, transparent))" : "var(--chip)",
+                    background: active ? "color-mix(in srgb, var(--accent) 14%, transparent)" : "var(--chip)",
                     border: `1px solid ${active ? "color-mix(in srgb, var(--accent) 55%, transparent)" : "var(--chip-border)"}`,
                   }}
                 >

@@ -309,7 +309,7 @@ export default function SettingsPage() {
                     onClick={() => setTheme(t.id)}
                     className="flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left transition-all active:scale-[0.98]"
                     style={{
-                      background: active ? "linear-gradient(140deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--violet) 20%, transparent))" : "var(--chip)",
+                      background: active ? "color-mix(in srgb, var(--accent) 14%, transparent)" : "var(--chip)",
                       border: `1px solid ${active ? "color-mix(in srgb, var(--accent) 55%, transparent)" : "var(--chip-border)"}`,
                     }}
                   >
@@ -552,7 +552,7 @@ export default function SettingsPage() {
                   <span className="muted text-[0.76rem]">of ~{formatBytes(storage.quota)} available</span>
                 </div>
                 <div className="mt-2 meter">
-                  <span style={{ width: `${Math.max(2, usagePct)}%`, background: usagePct > 85 ? "var(--danger)" : "linear-gradient(90deg, var(--accent), var(--peach))" }} />
+                  <span style={{ width: `${Math.max(2, usagePct)}%`, background: usagePct > 85 ? "var(--danger)" : "var(--accent)" }} />
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[0.78rem]">
                   <span className="muted">Check-ins</span><span className="tnum text-right font-semibold">{photos.length}</span>

@@ -83,8 +83,8 @@ export default function PrivacyPage() {
 
       {/* Manifesto */}
       <section className="glass-tint relative overflow-hidden p-6 sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full opacity-50" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 50%, transparent), transparent 70%)" }} />
-        <div className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full opacity-40" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--violet) 55%, transparent), transparent 70%)" }} />
+        <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full opacity-50" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)" }} />
+        <div className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full opacity-40" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--ink) 7%, transparent), transparent 70%)" }} />
         <div className="relative max-w-3xl">
           <span className="chip chip-accent">
             <HeartHandshake size={13} /> The Cheeky promise

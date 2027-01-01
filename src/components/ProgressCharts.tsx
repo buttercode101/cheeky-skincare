@@ -91,7 +91,7 @@ export function BeforeAfter({ photos }: { photos: PhotoEntry[] }) {
       <div
         ref={frameRef}
         className="relative aspect-[4/3] w-full cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[26px] sm:aspect-[16/10]"
-        style={{ background: "#07050c", border: "1px solid var(--glass-border)" }}
+        style={{ background: "#0a0a0c", border: "1px solid var(--glass-border)" }}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           setDragging(true);
@@ -116,17 +116,17 @@ export function BeforeAfter({ photos }: { photos: PhotoEntry[] }) {
         )}
 
         {/* Labels */}
-        <div className="pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-1 text-[0.7rem] font-bold text-white shadow-lg" style={{ background: "rgba(8,6,16,0.58)", backdropFilter: "blur(8px)" }}>
+        <div className="pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-1 text-[0.7rem] font-bold text-white shadow-lg" style={{ background: "rgba(10,10,12,0.6)", backdropFilter: "blur(8px)" }}>
           Before · {formatShort(before.dateKey)}
         </div>
-        <div className="pointer-events-none absolute right-3 top-3 rounded-full px-2.5 py-1 text-[0.7rem] font-bold text-white shadow-lg" style={{ background: "rgba(8,6,16,0.58)", backdropFilter: "blur(8px)" }}>
+        <div className="pointer-events-none absolute right-3 top-3 rounded-full px-2.5 py-1 text-[0.7rem] font-bold text-white shadow-lg" style={{ background: "rgba(10,10,12,0.6)", backdropFilter: "blur(8px)" }}>
           After · {formatShort(after.dateKey)}
         </div>
         <div className="pointer-events-none absolute bottom-3 left-3 flex gap-1.5">
-          <span className="rounded-full px-2.5 py-1 text-[0.7rem] font-bold text-white" style={{ background: "rgba(8,6,16,0.58)" }}>Overall {before.overall}</span>
-          <span className="rounded-full px-2.5 py-1 text-[0.7rem] font-bold" style={{ background: "rgba(255,255,255,0.92)", color: "#1c1528" }}>
+          <span className="rounded-full px-2.5 py-1 text-[0.7rem] font-bold text-white" style={{ background: "rgba(10,10,12,0.6)" }}>Overall {before.overall}</span>
+          <span className="rounded-full px-2.5 py-1 text-[0.7rem] font-bold" style={{ background: "rgba(250,249,246,0.94)", color: "#141416" }}>
             Overall {after.overall}
-            {delta !== 0 && <span style={{ color: delta > 0 ? "#0e8f7c" : "#d83a5b" }}> ({delta > 0 ? "+" : ""}{delta})</span>}
+            {delta !== 0 && <span style={{ color: delta > 0 ? "var(--mint-deep)" : "var(--danger)" }}> ({delta > 0 ? "+" : ""}{delta})</span>}
           </span>
         </div>
 
@@ -134,7 +134,7 @@ export function BeforeAfter({ photos }: { photos: PhotoEntry[] }) {
         <div className="pointer-events-none absolute inset-y-0 z-10" style={{ left: `${pct}%` }}>
           <div className="absolute inset-y-0 -left-px w-[2px] bg-white/90 shadow-[0_0_14px_rgba(255,255,255,0.75)]" />
           <div
-            className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[#1c1528] shadow-xl transition-transform"
+            className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[#141416] shadow-xl transition-transform"
             style={{ background: "rgba(255,255,255,0.95)", border: "2px solid rgba(255,255,255,0.9)", transform: dragging ? "translate(-50%, -50%) scale(1.1)" : undefined }}
           >
             <ChevronsLeftRight size={19} strokeWidth={2.4} />
@@ -184,7 +184,7 @@ export function BeforeAfter({ photos }: { photos: PhotoEntry[] }) {
 export type TrendMetric = "overall" | ConcernKey;
 
 export const TREND_METRICS: { key: TrendMetric; label: string; color: string }[] = [
-  { key: "overall", label: "Overall", color: "#ff7aa2" },
+  { key: "overall", label: "Overall", color: "var(--chart-overall)" },
   ...CONCERNS.map((c) => ({ key: c.key as TrendMetric, label: c.label, color: c.color })),
 ];
 
@@ -304,9 +304,9 @@ export function ConsistencyHeatmap({ days }: { days: DayAdherence[] }) {
                 const background = d.rest
                   ? "var(--track)"
                   : d.ratio >= 1
-                    ? "linear-gradient(140deg, #8ff2e2, #4fdfc8)"
+                    ? "var(--mint-deep)"
                     : d.ratio > 0
-                      ? `linear-gradient(to top, color-mix(in srgb, var(--mint) 75%, transparent) ${pct}%, var(--track) ${pct}%)`
+                      ? `linear-gradient(to top, color-mix(in srgb, var(--mint) 72%, transparent) ${pct}%, var(--track) ${pct}%)`
                       : "var(--track)";
                 const title = `${relativeDay(d.dateKey)} · ${d.rest ? "rest day" : `${d.done}/${d.scheduled} steps (${pct}%)`}${d.hasPhoto ? ` · check-in ${d.photoScore}` : ""}`;
                 return (
@@ -342,7 +342,7 @@ export function ConsistencyHeatmap({ days }: { days: DayAdherence[] }) {
         </span>
       </div>
       <div className="faint mt-1.5 flex items-center gap-1.5 text-[0.7rem]">
-        <span className="inline-block h-[5px] w-[5px] rounded-full" style={{ background: "var(--accent)" }} /> pink dot = check-in logged that day
+        <span className="inline-block h-[5px] w-[5px] rounded-full" style={{ background: "var(--accent)" }} /> dot = check-in logged that day
       </div>
     </div>
   );

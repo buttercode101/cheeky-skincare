@@ -35,17 +35,17 @@ export function LogoMark({ size = 40, className = "" }: { size?: number; classNa
     <svg width={size} height={size} viewBox="0 0 48 48" className={className} aria-hidden="true">
       <defs>
         <linearGradient id={`lg-${id}`} x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#FFB3CB" />
-          <stop offset="0.45" stopColor="#FF5C8A" />
-          <stop offset="1" stopColor="#FF9A5C" />
+          <stop stopColor="#E0ACB6" />
+          <stop offset="0.5" stopColor="#A8465F" />
+          <stop offset="1" stopColor="#6E2439" />
         </linearGradient>
         <linearGradient id={`lg2-${id}`} x1="12" y1="10" x2="30" y2="28" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#fff" stopOpacity="0.75" />
+          <stop stopColor="#fff" stopOpacity="0.62" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
         <radialGradient id={`sh-${id}`} cx="0.25" cy="0.85" r="0.5">
-          <stop stopColor="#8B1E4B" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#8B1E4B" stopOpacity="0" />
+          <stop stopColor="#4A1124" stopOpacity="0.38" />
+          <stop offset="1" stopColor="#4A1124" stopOpacity="0" />
         </radialGradient>
       </defs>
       <path
@@ -57,11 +57,11 @@ export function LogoMark({ size = 40, className = "" }: { size?: number; classNa
         fill={`url(#sh-${id})`}
       />
       <ellipse cx="19" cy="15" rx="12" ry="8" fill={`url(#lg2-${id})`} transform="rotate(-28 19 15)" />
-      <circle cx="17.2" cy="21.5" r="2.4" fill="#2B0A18" />
-      <circle cx="30.6" cy="20.6" r="2.4" fill="#2B0A18" />
+      <circle cx="17.2" cy="21.5" r="2.4" fill="#2B0E16" />
+      <circle cx="30.6" cy="20.6" r="2.4" fill="#2B0E16" />
       <circle cx="17.9" cy="20.8" r="0.75" fill="#fff" />
       <circle cx="31.3" cy="19.9" r="0.75" fill="#fff" />
-      <path d="M17 28.2C20.2 32.4 28.6 32.6 32 27.6" stroke="#2B0A18" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+      <path d="M17 28.2C20.2 32.4 28.6 32.6 32 27.6" stroke="#2B0E16" strokeWidth="2.6" strokeLinecap="round" fill="none" />
       <circle cx="34" cy="26.5" r="2.2" fill="#fff" opacity="0.32" />
     </svg>
   );
@@ -212,7 +212,7 @@ export function Toasts() {
   );
 }
 
-const CONFETTI_COLORS = ["#ff7aa2", "#ffa878", "#ffd978", "#62e6cf", "#a58bff", "#7cc4ff"];
+const CONFETTI_COLORS = ["var(--accent)", "var(--peach)", "var(--lemon)", "var(--mint)", "var(--violet)", "var(--sky)"];
 
 export function Confetti({ fire }: { fire: number }) {
   const [pieces, setPieces] = useState<{ id: number; dx: string; dy: string; rot: string; color: string; delay: string; left: string; round: boolean }[]>([]);
@@ -288,7 +288,7 @@ export function ScoreRing({
         <defs>
           <linearGradient id={`ring-${id}`} x1="0" y1="0" x2="1" y2="1">
             <stop stopColor={col} />
-            <stop offset="1" stopColor={value >= 70 ? "#ffd978" : value >= 50 ? "#ffa878" : "#ff7aa2"} stopOpacity="0.9" />
+            <stop offset="1" stopColor={col} stopOpacity="0.55" />
           </linearGradient>
         </defs>
         <circle cx="60" cy="60" r={r} fill="none" stroke="var(--track)" strokeWidth={stroke} opacity={trackOpacity} />
@@ -347,7 +347,7 @@ export function ScoreBar({
         </span>
       </div>
       <div className="meter">
-        <span style={{ width: `${Math.max(3, Math.min(100, value))}%`, background: `linear-gradient(90deg, ${col}aa, ${col})` }} />
+        <span style={{ width: `${Math.max(3, Math.min(100, value))}%`, background: `linear-gradient(90deg, color-mix(in srgb, ${col} 70%, transparent), ${col})` }} />
       </div>
       {!compact && hint && <p className="faint mt-1.5 text-[0.72rem] leading-snug">{hint}</p>}
     </div>
@@ -414,7 +414,7 @@ export function EmptyState({
       <div
         className="mb-3.5 grid h-14 w-14 place-items-center rounded-2xl"
         style={{
-          background: "linear-gradient(140deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--violet) 20%, transparent))",
+          background: "linear-gradient(140deg, color-mix(in srgb, var(--accent) 12%, transparent), color-mix(in srgb, var(--ink) 3%, transparent))",
           border: "1px solid var(--glass-border)",
           color: "var(--ink)",
         }}

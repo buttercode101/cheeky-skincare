@@ -211,14 +211,14 @@ export default function ScanPage() {
                   pickFile(e.dataTransfer.files?.[0]);
                 }}
               >
-                <div className="pointer-events-none absolute -top-16 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full opacity-50" style={{ background: "radial-gradient(ellipse, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%)" }} />
+                <div className="pointer-events-none absolute -top-16 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full opacity-60" style={{ background: "radial-gradient(ellipse, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)" }} />
                 <div className="relative w-full max-w-[260px]">
                   <div
                     className="relative mx-auto mb-5 grid h-28 w-28 place-items-center rounded-full"
                     style={{
-                      background: "linear-gradient(145deg, color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--violet) 28%, transparent))",
+                      background: "linear-gradient(145deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--ink) 3%, transparent))",
                       border: "1px solid var(--glass-border)",
-                      boxShadow: "inset 0 2px 12px rgba(255,255,255,.25)",
+                      boxShadow: "inset 0 1px 0 color-mix(in srgb, white 22%, transparent)",
                     }}
                   >
                     <ScanFaceGraphic />
@@ -325,7 +325,7 @@ export default function ScanPage() {
             <section className="glass card-pad rise" aria-live="polite" aria-busy="true">
               <div className="flex flex-col items-center px-2 py-8 text-center">
                 <div className="relative h-32 w-32">
-                  <div className="absolute inset-0 rounded-full opacity-70 pulse-soft" style={{ background: "conic-gradient(from 0deg, var(--accent), var(--lemon), var(--mint), var(--violet), var(--accent))", filter: "blur(14px)" }} />
+                  <div className="absolute inset-0 rounded-full opacity-70 pulse-soft" style={{ background: "conic-gradient(from 0deg, var(--accent), color-mix(in srgb, var(--accent) 18%, transparent), var(--accent))", filter: "blur(14px)" }} />
                   <div className="absolute inset-3 grid place-items-center rounded-full" style={{ background: "var(--glass-strong)", border: "1px solid var(--glass-border)" }}>
                     <Sparkles size={40} className="spin-slow" style={{ color: "var(--accent)" }} />
                   </div>
@@ -338,17 +338,17 @@ export default function ScanPage() {
                         className="grid h-5 w-5 flex-none place-items-center rounded-full"
                         style={{
                           background: i < stepIdx ? "var(--mint)" : i === stepIdx ? "var(--accent)" : "var(--track)",
-                          color: i <= stepIdx ? "#10251f" : "var(--faint)",
+                          color: i < stepIdx ? "var(--bg)" : i === stepIdx ? "var(--accent-ink)" : "var(--faint)",
                         }}
                       >
-                        {i < stepIdx ? <Check size={12} strokeWidth={3.2} /> : i === stepIdx ? <span className="h-1.5 w-1.5 rounded-full bg-black/60" /> : null}
+                        {i < stepIdx ? <Check size={12} strokeWidth={3.2} /> : i === stepIdx ? <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--accent-ink)" }} /> : null}
                       </span>
                       {s}
                     </div>
                   ))}
                 </div>
                 <div className="meter mt-6 w-full max-w-xs">
-                  <span style={{ width: `${((stepIdx + 1) / STEPS_TEXT.length) * 100}%`, background: "linear-gradient(90deg, var(--accent), var(--peach))" }} />
+                  <span style={{ width: `${((stepIdx + 1) / STEPS_TEXT.length) * 100}%`, background: "var(--accent)" }} />
                 </div>
               </div>
             </section>

@@ -185,7 +185,7 @@ export default function ProductsPage() {
             {looksLikeInci ? (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5" style={{ background: "color-mix(in srgb, var(--mint) 10%, transparent)", border: "1px solid color-mix(in srgb, var(--mint) 26%, transparent)" }}>
                 <div className="min-w-0">
-                  <p className="text-[0.88rem] font-bold">That looks like an ingredient list 👀</p>
+                  <p className="text-[0.88rem] font-bold">That looks like an ingredient list</p>
                   <p className="muted text-[0.8rem]">Skip the product hunt — we can analyse those ingredients directly.</p>
                 </div>
                 <button

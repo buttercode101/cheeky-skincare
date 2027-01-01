@@ -8,6 +8,8 @@ import {
   Check,
   ChevronRight,
   Clock,
+  Droplets,
+  Heart,
   Info,
   ListChecks,
   Plus,
@@ -16,10 +18,13 @@ import {
   Sparkles,
   Sun,
   Moon,
+  Target,
   Wand2,
+  type LucideIcon,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import RoutineStepSheet from "@/components/RoutineStepSheet";
+import { StepGlyph } from "@/components/StepGlyph";
 import {
   Confetti,
   EmptyState,
@@ -45,16 +50,17 @@ import { downloadText } from "@/lib/export";
 import { dayName, formatClock, scheduleLabel, todayKey } from "@/lib/format";
 import type { Period, RoutineStep, StepCategory } from "@/lib/types";
 
-const STEP_EMOJI: Record<StepCategory, string> = {
-  cleanse: "🫧",
-  tone: "💧",
-  treat: "✨",
-  eye: "👁️",
-  moisturize: "☁️",
-  spf: "☀️",
-  oil: "🌿",
-  mask: "🎭",
+const TEMPLATE_ICONS: Record<string, LucideIcon> = {
+  "bare-minimum": Droplets,
+  "glow-getter": Sparkles,
+  "breakout-busters": Target,
+  "barrier-rehab": Heart,
 };
+
+function TemplateGlyph({ id, size = 20 }: { id: string; size?: number }) {
+  const Icon = TEMPLATE_ICONS[id] || Sparkles;
+  return <Icon size={size} strokeWidth={1.8} aria-hidden="true" />;
+}
 
 export default function RoutinePage() {
   const { ready, profile, products, steps, logs, addSteps, addStep, toggleStep, toast } = useApp();
@@ -98,7 +104,7 @@ export default function RoutinePage() {
     await toggleStep(today, period, stepId);
     if (!wasDone && total > 0 && done + 1 === total) {
       setFire((x) => x + 1);
-      toast("Routine complete. Go forth and glow (moderately). ✨", "success");
+      toast("Routine complete. Go forth and glow (moderately).", "success");
     }
   };
 
@@ -215,8 +221,8 @@ export default function RoutinePage() {
                 style={confirming ? { borderColor: "color-mix(in srgb, var(--accent) 50%, transparent)" } : undefined}
               >
                 <div className="flex items-start gap-3">
-                  <span className="grid h-11 w-11 flex-none place-items-center rounded-2xl text-xl" style={{ background: "var(--chip)" }}>
-                    {t.emoji}
+                  <span className="grid h-11 w-11 flex-none place-items-center rounded-2xl" style={{ background: "var(--chip)", color: "var(--ink-soft)" }}>
+                    <TemplateGlyph id={t.id} size={20} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="font-display text-[1.08rem] font-semibold leading-tight">{t.name}</h3>
@@ -224,7 +230,7 @@ export default function RoutinePage() {
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {t.steps.map((s, i) => (
                         <span key={i} className="chip !py-0.5 !text-[0.66rem]">
-                          {s.period === "AM" ? "☀️" : "🌙"} {s.name}
+                          {s.period} · {s.name}
                         </span>
                       ))}
                     </div>
@@ -276,7 +282,7 @@ export default function RoutinePage() {
       {!hasSteps ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <section className="glass card-pad relative overflow-hidden lg:col-span-8">
-            <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full opacity-50" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--violet) 50%, transparent), transparent 70%)" }} />
+            <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full opacity-60" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)" }} />
             <EmptyState
               icon={<ListChecks size={27} />}
               title="Routine&apos;s a blank canvas"
@@ -300,8 +306,8 @@ export default function RoutinePage() {
                   onClick={() => onTemplate(t.id)}
                   className="glass-flat flex items-center gap-3 p-3.5 text-left transition-transform hover:-translate-y-0.5"
                 >
-                  <span className="grid h-10 w-10 flex-none place-items-center rounded-2xl text-lg" style={{ background: "var(--chip)" }}>
-                    {t.emoji}
+                  <span className="grid h-10 w-10 flex-none place-items-center rounded-2xl" style={{ background: "var(--chip)", color: "var(--ink-soft)" }}>
+                    <TemplateGlyph id={t.id} size={18} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="font-display block text-[0.98rem] font-semibold leading-tight">{t.name}</span>
@@ -376,7 +382,7 @@ export default function RoutinePage() {
                   <span
                     style={{
                       width: `${Math.round((done / total) * 100)}%`,
-                      background: allDone ? "linear-gradient(90deg, var(--mint), var(--mint-deep))" : "linear-gradient(90deg, var(--accent), var(--peach))",
+                      background: allDone ? "var(--mint-deep)" : "var(--accent)",
                     }}
                   />
                 </div>
@@ -398,7 +404,7 @@ export default function RoutinePage() {
                     if (list.length === 0) {
                       return (
                         <div key={period} className="rounded-2xl px-4 py-3" style={{ background: "var(--chip)", border: "1px dashed var(--chip-border)" }}>
-                          <p className="text-[0.8rem] font-bold uppercase tracking-[0.1em]">{period === "AM" ? "☀️ Morning" : "🌙 Evening"}</p>
+                          <p className="text-[0.8rem] font-bold uppercase tracking-[0.1em]">{period === "AM" ? "Morning" : "Evening"}</p>
                           <p className="muted mt-1 text-[0.82rem]">Nothing scheduled today.</p>
                         </div>
                       );
@@ -435,7 +441,7 @@ export default function RoutinePage() {
                                 </button>
                                 <div className="min-w-0 flex-1">
                                   <div className="truncate text-[0.88rem] font-semibold" style={{ textDecoration: isDone ? "line-through" : "none", opacity: isDone ? 0.6 : 1 }}>
-                                    <span className="mr-1" aria-hidden>{STEP_EMOJI[s.category]}</span>
+                                    <span className="mr-1.5 inline-flex align-text-bottom" aria-hidden><StepGlyph category={s.category} size={15} style={{ color: "var(--muted)" }} /></span>
                                     {s.name}
                                   </div>
                                   {s.notes && <div className="muted truncate text-[0.72rem]">{s.notes}</div>}
@@ -545,8 +551,8 @@ export default function RoutinePage() {
                             className="glass-flat flex w-full items-center gap-3 p-3 text-left transition-transform hover:-translate-y-0.5 active:scale-[0.995]"
                           >
                             <span className="tnum faint w-5 flex-none text-center text-[0.74rem] font-bold">{idx + 1}</span>
-                            <span className="grid h-10 w-10 flex-none place-items-center rounded-2xl text-lg" style={{ background: "var(--chip)" }}>
-                              {STEP_EMOJI[s.category]}
+                            <span className="grid h-10 w-10 flex-none place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
+                              <StepGlyph category={s.category} size={18} style={{ color: "var(--ink-soft)" }} />
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="flex flex-wrap items-center gap-1.5">

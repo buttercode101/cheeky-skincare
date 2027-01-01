@@ -160,7 +160,7 @@ export default function RoutineStepSheet({
                   onClick={() => setPeriod(p)}
                   aria-pressed={period === p}
                 >
-                  {p === "AM" ? "☀️ Morning" : "🌙 Evening"}
+                  {p === "AM" ? "Morning" : "Evening"}
                 </button>
               ))}
             </div>
@@ -245,7 +245,7 @@ export default function RoutineStepSheet({
                   aria-label={`${DAY_LABELS[d]} ${active ? "on" : "off"}`}
                   className="flex h-10 flex-1 items-center justify-center rounded-xl text-[0.72rem] font-bold transition-all active:scale-95"
                   style={{
-                    background: active ? "linear-gradient(140deg, color-mix(in srgb, var(--accent) 38%, transparent), color-mix(in srgb, var(--peach) 26%, transparent))" : "var(--chip)",
+                    background: active ? "color-mix(in srgb, var(--accent) 16%, transparent)" : "var(--chip)",
                     border: `1px solid ${active ? "color-mix(in srgb, var(--accent) 55%, transparent)" : "var(--chip-border)"}`,
                     color: active ? "var(--ink)" : "var(--muted)",
                   }}

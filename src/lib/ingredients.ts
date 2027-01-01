@@ -563,11 +563,11 @@ export function scoreVerdict(score: number): { label: string; blurb: string; ton
 }
 
 export function scoreColor(score: number): string {
-  if (score >= 85) return "#7fe3d2";
-  if (score >= 70) return "#b6e88a";
-  if (score >= 55) return "#ffcf6b";
-  if (score >= 40) return "#ffa06b";
-  return "#ff7a90";
+  if (score >= 85) return "var(--score-excellent)";
+  if (score >= 70) return "var(--score-good)";
+  if (score >= 55) return "var(--score-mixed)";
+  if (score >= 40) return "var(--score-watch)";
+  return "var(--score-poor)";
 }
 
 export function inferCategory(name: string, ingredientsText: string, hint?: string): ProductCategory {

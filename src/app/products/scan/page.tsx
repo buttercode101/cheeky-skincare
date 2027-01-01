@@ -474,14 +474,14 @@ export default function ProductScanPage() {
                   <span className="scan-corner br" />
                   {(scanning || lookupBusy) && <span className="scan-beam" />}
                   {scanning && (
-                    <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.7rem] font-bold text-white" style={{ background: "rgba(8,6,16,0.65)", backdropFilter: "blur(8px)" }}>
+                    <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.7rem] font-bold text-white" style={{ background: "rgba(10,10,12,0.65)", backdropFilter: "blur(8px)" }}>
                       <span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse rounded-full" style={{ background: "var(--mint)" }} />
                       Searching for a barcode…
                     </div>
                   )}
                   {lookupBusy && (
-                    <div className="absolute inset-0 grid place-items-center" style={{ background: "rgba(8,6,16,0.55)", backdropFilter: "blur(4px)" }}>
-                      <div className="rounded-2xl px-4 py-3 text-center text-white" style={{ background: "rgba(8,6,16,0.7)" }}>
+                    <div className="absolute inset-0 grid place-items-center" style={{ background: "rgba(10,10,12,0.55)", backdropFilter: "blur(4px)" }}>
+                      <div className="rounded-2xl px-4 py-3 text-center text-white" style={{ background: "rgba(10,10,12,0.7)" }}>
                         <RefreshCw size={20} className="mx-auto animate-spin" />
                         <p className="mt-2 text-[0.8rem] font-semibold">Looking up {barcodeInput}…</p>
                       </div>
@@ -595,7 +595,7 @@ export default function ProductScanPage() {
 
                 {!labelPreview ? (
                   <div className="flex flex-col items-center rounded-[24px] px-5 py-10 text-center" style={{ background: "var(--glass-soft)", border: "1px dashed var(--glass-border)" }}>
-                    <div className="grid h-20 w-20 place-items-center rounded-3xl" style={{ background: "linear-gradient(145deg, color-mix(in srgb, var(--violet) 30%, transparent), color-mix(in srgb, var(--sky) 22%, transparent))", border: "1px solid var(--glass-border)" }}>
+                    <div className="grid h-20 w-20 place-items-center rounded-3xl" style={{ background: "linear-gradient(145deg, color-mix(in srgb, var(--accent) 12%, transparent), color-mix(in srgb, var(--ink) 3%, transparent))", border: "1px solid var(--glass-border)" }}>
                       <ClipboardList size={34} strokeWidth={1.6} />
                     </div>
                     <h2 className="font-display mt-4 text-[1.45rem] font-semibold">Snap the ingredient list</h2>
@@ -640,7 +640,7 @@ export default function ProductScanPage() {
                             <p className="text-[0.88rem] font-semibold">{ocrStatus || "Waking up the label reader…"}</p>
                           </div>
                           <div className="meter mt-3">
-                            <span style={{ width: `${Math.max(4, Math.round(ocrProgress * 100))}%`, background: "linear-gradient(90deg, var(--violet), var(--accent))" }} />
+                            <span style={{ width: `${Math.max(4, Math.round(ocrProgress * 100))}%`, background: "var(--accent)" }} />
                           </div>
                           <p className="faint mt-2 text-[0.74rem] leading-relaxed">
                             {ocrProgress < 0.05 ? "First run fetches the OCR engine once (~22 MB) from this site and caches it for next time." : "Reading happens on-device. No image leaves your phone or laptop."}

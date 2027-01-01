@@ -18,7 +18,7 @@ export const CONCERNS: ConcernMeta[] = [
     label: "Glow",
     high: "bright and rested",
     low: "a little flat",
-    color: "#ffcf6b",
+    color: "var(--chart-glow)",
     hint: "Overall radiance — light bouncing off your skin.",
   },
   {
@@ -26,7 +26,7 @@ export const CONCERNS: ConcernMeta[] = [
     label: "Calm",
     high: "calm and even",
     low: "a bit flushed",
-    color: "#7fe3d2",
+    color: "var(--chart-calm)",
     hint: "How red or flushed your skin looks in this light.",
   },
   {
@@ -34,7 +34,7 @@ export const CONCERNS: ConcernMeta[] = [
     label: "Even tone",
     high: "even-toned",
     low: "a few dark spots",
-    color: "#c3a6ff",
+    color: "var(--chart-even)",
     hint: "Dark-spot and tone-evenness estimate.",
   },
   {
@@ -42,7 +42,7 @@ export const CONCERNS: ConcernMeta[] = [
     label: "Smoothness",
     high: "smooth",
     low: "a little textured",
-    color: "#8fd0ff",
+    color: "var(--chart-smooth)",
     hint: "Fine surface detail picked up by the camera.",
   },
   {
@@ -50,7 +50,7 @@ export const CONCERNS: ConcernMeta[] = [
     label: "Refined pores",
     high: "refined",
     low: "visible",
-    color: "#b6e88a",
+    color: "var(--chart-pores)",
     hint: "Tiny dark dots and pore-like detail in the centre of the photo.",
   },
   {
@@ -58,7 +58,7 @@ export const CONCERNS: ConcernMeta[] = [
     label: "Clear spots",
     high: "clear",
     low: "a few spots",
-    color: "#ff9db1",
+    color: "var(--chart-spots)",
     hint: "Small red spots detected relative to the surrounding skin.",
   },
 ];
@@ -197,10 +197,10 @@ export interface DayAdherence {
 
 export type ThemePref = "dark" | "light" | "system";
 
-export const MOODS: { value: 1 | 2 | 3 | 4 | 5; label: string; face: string }[] = [
-  { value: 1, label: "SOS", face: "😖" },
-  { value: 2, label: "Grumpy", face: "😕" },
-  { value: 3, label: "Meh", face: "😐" },
-  { value: 4, label: "Chill", face: "🙂" },
-  { value: 5, label: "Glowing", face: "🤩" },
+export const MOODS: { value: 1 | 2 | 3 | 4 | 5; label: string }[] = [
+  { value: 1, label: "SOS" },
+  { value: 2, label: "Grumpy" },
+  { value: 3, label: "Meh" },
+  { value: 4, label: "Chill" },
+  { value: 5, label: "Glowing" },
 ];
