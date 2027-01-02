@@ -1,4 +1,5 @@
 import type { SyncEnvelope } from "./types";
+import { MAX_SYNC_BODY_BYTES } from "./sync-store";
 
 /**
  * Optional encrypted sync — "Sync Key" model.
@@ -12,6 +13,7 @@ import type { SyncEnvelope } from "./types";
  */
 
 export const SYNC_KEY_STORAGE = "cheeky.sync.key";
+export const SYNC_REMEMBER_STORAGE = "cheeky.sync.remember";
 export const SYNC_AUTO_STORAGE = "cheeky.sync.auto";
 export const SYNC_LAST_STORAGE = "cheeky.sync.last";
 
@@ -184,10 +186,21 @@ export async function pullRemote(passphrase: string): Promise<{ payload: Encrypt
 
 export async function pushRemote(passphrase: string, envelope: SyncEnvelope, baseUpdatedAt?: number): Promise<{ updatedAt: number; payload: EncryptedPayload }> {
   const payload = await encryptEnvelope(envelope, passphrase);
+  const body = JSON.stringify({ payload, baseUpdatedAt });
+  // Preflight the same cap the relay enforces so oversized snapshots fail
+  // immediately with an actionable message instead of a network round trip.
+  const bytes = new TextEncoder().encode(body).length;
+  if (bytes > MAX_SYNC_BODY_BYTES) {
+    const mb = (bytes / 1024 / 1024).toFixed(1);
+    throw new SyncError(
+      "too_large",
+      `This encrypted snapshot is about ${mb} MB — over the 4.2 MB sync limit. Export a JSON backup to move photos, or remove some check-ins. Nothing was uploaded.`,
+    );
+  }
   const res = await request<{ ok: true; updatedAt: number }>(`/api/sync/${payload.id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ payload, baseUpdatedAt }),
+    body,
   });
   return { updatedAt: res.updatedAt, payload };
 }
@@ -207,23 +220,47 @@ export async function syncNow(
   getLocal: () => Promise<SyncEnvelope>,
   applyMerged: (env: SyncEnvelope) => Promise<void>,
   merge: (a: SyncEnvelope, b: SyncEnvelope) => SyncEnvelope,
+  opts: { maxAttempts?: number } = {},
 ): Promise<RoundTripResult> {
-  const remote = await pullRemote(passphrase);
-  const local = await getLocal();
-  if (!remote.payload || !remote.envelope) {
-    const pushed = await pushRemote(passphrase, local, 0);
-    return { envelope: local, action: "pushed", updatedAt: pushed.updatedAt };
+  const maxAttempts = Math.max(1, opts.maxAttempts ?? 2);
+  let lastConflict: unknown = null;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const remote = await pullRemote(passphrase);
+    const local = await getLocal();
+    if (!remote.payload || !remote.envelope) {
+      try {
+        const pushed = await pushRemote(passphrase, local, 0);
+        return { envelope: local, action: "pushed", updatedAt: pushed.updatedAt };
+      } catch (err) {
+        if (err instanceof SyncError && err.code === "conflict" && attempt < maxAttempts - 1) {
+          lastConflict = err;
+          continue;
+        }
+        throw err;
+      }
+    }
+    const merged = merge(local, remote.envelope);
+    // Only push if the merged snapshot differs from what's already remote.
+    // Compare a canonical fingerprint (ignores exportedAt, which changes on every load).
+    const changedLocally = snapshotFingerprint(merged) !== snapshotFingerprint(remote.envelope);
+    await applyMerged(merged);
+    if (changedLocally) {
+      try {
+        const pushed = await pushRemote(passphrase, merged, remote.payload.updatedAt);
+        return { envelope: merged, action: "merged", updatedAt: pushed.updatedAt };
+      } catch (err) {
+        // Another writer won the race after our pull. Re-pull, re-merge with
+        // the newest remote snapshot and retry the conditional push once.
+        if (err instanceof SyncError && err.code === "conflict" && attempt < maxAttempts - 1) {
+          lastConflict = err;
+          continue;
+        }
+        throw err;
+      }
+    }
+    return { envelope: merged, action: "pulled", updatedAt: remote.payload.updatedAt };
   }
-  const merged = merge(local, remote.envelope);
-  // Only push if the merged snapshot differs from what's already remote.
-  // Compare a canonical fingerprint (ignores exportedAt, which changes on every load).
-  const changedLocally = snapshotFingerprint(merged) !== snapshotFingerprint(remote.envelope);
-  await applyMerged(merged);
-  if (changedLocally) {
-    const pushed = await pushRemote(passphrase, merged, remote.payload.updatedAt);
-    return { envelope: merged, action: "merged", updatedAt: pushed.updatedAt };
-  }
-  return { envelope: merged, action: "pulled", updatedAt: remote.payload.updatedAt };
+  throw lastConflict ?? new SyncError("conflict", "Someone else pushed at the same time. Try again.");
 }
 
 /** Deterministic content fingerprint of a snapshot, ignoring volatile fields. */

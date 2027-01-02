@@ -308,17 +308,41 @@ export interface ProductContext {
 
 export type Tone = "good" | "ok" | "watch" | "caution";
 
+/**
+ * "universal" = a general use precaution worth knowing for most people using
+ * this product (e.g. sun sensitivity, pregnancy note). "contextual" = depends
+ * on the person or how the product is used (skin type, sensitivity, frequency,
+ * concentration), so it is not a blanket "bad ingredient" label.
+ */
+export type FlagScope = "universal" | "contextual";
+
 export interface ProductFlag {
   key: string;
   label: string;
   tone: "good" | "info" | "caution";
   detail: string;
+  scope: FlagScope;
 }
 
 export interface FlaggedIngredient {
   raw: string;
   info: IngredientInfo;
   reason: string;
+  scope: FlagScope;
+}
+
+export interface IngredientConfidence {
+  level: "high" | "medium" | "low";
+  label: string;
+  knownRatio: number;
+  detail: string;
+}
+
+export interface IngredientRole {
+  id: string;
+  label: string;
+  count: number;
+  examples: string[];
 }
 
 export interface CompatibilityNote {
@@ -354,6 +378,8 @@ export interface IngredientAnalysis {
   families: ActiveFamilies;
   compatibility: CompatibilityNote[];
   lowConfidence: boolean;
+  confidence: IngredientConfidence;
+  roles: IngredientRole[];
 }
 
 const EMPTY_FAMILIES = (): ActiveFamilies => ({
@@ -489,37 +515,42 @@ export function analyzeProduct(ingredientsText: string, ctx: ProductContext = {}
         key: "fragrance",
         label: "Fragrance",
         tone: "caution",
-        detail: sensitive ? "You marked your skin as sensitive — fragrance is worth skipping." : "Contains fragrance or fragrant plant oils.",
+        detail: sensitive ? "You marked your skin as sensitive, so fragrance may be worth skipping — it's a common trigger, not a universal villain." : "Contains fragrance or fragrant plant oils. Fine for many; worth knowing if your skin is reactive.",
+        scope: "contextual",
       });
     }
     if (tags.includes("drying") && !seenFlag.has("drying")) {
       seenFlag.add("drying");
-      flags.push({ key: "drying", label: "Drying alcohol", tone: "caution", detail: "Alcohol Denat. can feel light but may dry or sting." });
+      flags.push({ key: "drying", label: "Drying alcohol", tone: "caution", detail: "Alcohol Denat. can feel light but may dry or sting, especially for dry or sensitive skin.", scope: "contextual" });
     }
     if (tags.includes("retinoid") && !seenFlag.has("retinoid")) {
       seenFlag.add("retinoid");
-      flags.push({ key: "retinoid", label: "Retinoid · PM", tone: "info", detail: "Use at night, ease in, and wear SPF every morning." });
+      flags.push({ key: "retinoid", label: "Retinoid · PM", tone: "info", detail: "General use note: use at night, ease in, and wear SPF every morning.", scope: "universal" });
     }
     if (tags.includes("exfoliant") && !seenFlag.has("exfoliant")) {
       seenFlag.add("exfoliant");
-      flags.push({ key: "exfoliant", label: "Exfoliating acid", tone: "info", detail: "Don't stack with other acids or retinoids in the same session." });
+      flags.push({ key: "exfoliant", label: "Exfoliating acid", tone: "info", detail: "General use note: worth spacing out from other acids or retinoids in the same session.", scope: "universal" });
     }
     if (tags.includes("spf") && !seenFlag.has("spf")) {
       seenFlag.add("spf");
-      flags.push({ key: "spf", label: "SPF", tone: "good", detail: "Contains UV filters — your morning essential." });
+      flags.push({ key: "spf", label: "SPF", tone: "good", detail: "Contains UV filters — your morning essential.", scope: "universal" });
     }
     if (tags.includes("comedogenic") && acne && !seenFlag.has("comedogenic")) {
       seenFlag.add("comedogenic");
-      flags.push({ key: "comedogenic", label: "Could congest", tone: "caution", detail: "Contains a richer emollient that may clog breakout-prone skin." });
+      flags.push({ key: "comedogenic", label: "Could congest", tone: "caution", detail: "Contains a richer emollient that can congest some breakout-prone skin — not everyone reacts.", scope: "contextual" });
     }
     if (tags.includes("pregnancy") && !seenFlag.has("pregnancy")) {
       seenFlag.add("pregnancy");
-      flags.push({ key: "pregnancy", label: "Pregnancy note", tone: "info", detail: "Contains an ingredient usually skipped during pregnancy or breastfeeding — ask your doctor." });
+      flags.push({ key: "pregnancy", label: "Pregnancy note", tone: "info", detail: "Contains an ingredient usually skipped during pregnancy or breastfeeding — ask your doctor or pharmacist.", scope: "universal" });
     }
   }
 
   score = Math.round(Math.max(20, Math.min(99, score + bonus - penalty)));
-  const lowConfidence = parsed.length > 0 && parsed.filter((p) => p.info).length < 3;
+  const knownCount = parsed.filter((p) => p.info).length;
+  const unknownCount = parsed.length - knownCount;
+  const confidence = buildConfidence(parsed.length, knownCount);
+  const lowConfidence = parsed.length > 0 && confidence.level === "low";
+  const roles = buildRoles(parsed);
 
   const f = familiesFromParsed(parsed);
 
@@ -528,26 +559,27 @@ export function analyzeProduct(ingredientsText: string, ctx: ProductContext = {}
     label: "Scented",
     tone: "info",
     detail: "Has a fragrance or essential-oil component. Not automatically bad — just worth knowing.",
+    scope: "contextual",
   });
 
   const compatibility: CompatibilityNote[] = [];
   if (f.retinoid > 0 && (f.aha > 0 || f.bha > 0)) {
-    compatibility.push({ level: "warn", title: "Retinoid + acids in one", detail: "Don't pair this with other exfoliants or retinoids in the same routine. Start once or twice a week at night." });
+    compatibility.push({ level: "warn", title: "Retinoid + acids in one", detail: "Worth not pairing this with other exfoliants or retinoids in the same routine. Start once or twice a week at night if you try it." });
   }
   if (f.aha > 0 && f.bha > 0) {
-    compatibility.push({ level: "tip", title: "Two acids, one product", detail: "AHA + BHA together is potent. Use 1–2 evenings a week to start and don't layer other exfoliants on top." });
+    compatibility.push({ level: "tip", title: "Two acids, one product", detail: "AHA + BHA together can be potent. Consider 1–2 evenings a week to start and spacing out other exfoliants." });
   }
   if (f.vitaminC > 0 && f.copper > 0) {
     compatibility.push({ level: "tip", title: "Vitamin C + copper peptides", detail: "They prefer different shifts. Use vitamin C in the morning and copper peptides at night." });
   }
   if (f.retinoid > 0) {
-    compatibility.push({ level: "tip", title: "Retinoid etiquette", detail: "Nights only, pea-sized amount, moisturiser after. Skip while pregnant or breastfeeding, and wear SPF daily." });
+    compatibility.push({ level: "tip", title: "Retinoid etiquette", detail: "Common practice: nights only, pea-sized amount, moisturiser after. Skip while pregnant or breastfeeding, and wear SPF daily." });
   }
   if (f.exfoliants > 0 && !f.retinoid) {
-    compatibility.push({ level: "tip", title: "Acid etiquette", detail: "Start 1–2 evenings a week. Don't use with retinoids or other exfoliants on the same night, and wear SPF every morning." });
+    compatibility.push({ level: "tip", title: "Acid etiquette", detail: "Start 1–2 evenings a week. Worth spacing out from retinoids and other exfoliants on the same night, and wear SPF every morning." });
   }
   if (f.bpo > 0) {
-    compatibility.push({ level: "tip", title: "Benzoyl peroxide etiquette", detail: "Can bleach towels and pillowcases. Don't layer with retinoids — alternate nights or use in the morning only." });
+    compatibility.push({ level: "tip", title: "Benzoyl peroxide etiquette", detail: "Can bleach towels and pillowcases. Worth alternating nights with retinoids, or using it in the morning only." });
   }
   if (f.fragrance && sensitive) {
     compatibility.push({ level: "warn", title: "Scent vs. your sensitive skin", detail: "Your profile says your skin is sensitive or redness-prone. Patch test on your jaw for 2–3 nights before going all-in." });
@@ -559,8 +591,8 @@ export function analyzeProduct(ingredientsText: string, ctx: ProductContext = {}
 
   return {
     ingredients: parsed,
-    knownCount: parsed.filter((p) => p.info).length,
-    unknownCount: parsed.filter((p) => !p.info).length,
+    knownCount,
+    unknownCount,
     score,
     verdict,
     highlights: highlights.slice(0, 5),
@@ -569,12 +601,83 @@ export function analyzeProduct(ingredientsText: string, ctx: ProductContext = {}
     families: f,
     compatibility,
     lowConfidence,
+    confidence,
+    roles,
   };
 }
 
-function addWatch(list: FlaggedIngredient[], raw: string, info: IngredientInfo, reason: string) {
+function buildConfidence(total: number, known: number): IngredientConfidence {
+  if (total === 0) {
+    return { level: "low", label: "No ingredient list", knownRatio: 0, detail: "Add or scan an ingredient list to get a read." };
+  }
+  const knownRatio = known / total;
+  if (known < 3 || knownRatio < 0.6) {
+    return {
+      level: "low",
+      label: "Low confidence",
+      knownRatio,
+      detail: `We only recognised ${known} of ${total} ingredients on this label, so treat the match score as a rough guess — not a verdict on the formula.`,
+    };
+  }
+  if (knownRatio < 0.85) {
+    return {
+      level: "medium",
+      label: "Medium confidence",
+      knownRatio,
+      detail: `We recognised ${known} of ${total} ingredients. The rest are outside our dictionary and aren't assumed bad.`,
+    };
+  }
+  return {
+    level: "high",
+    label: "High confidence",
+    knownRatio,
+    detail: `We recognised ${known} of ${total} ingredients. Labels still don't show concentration, pH or how a formula is made.`,
+  };
+}
+
+const ROLE_DEFS: { id: string; label: string; match: (info: IngredientInfo) => boolean }[] = [
+  { id: "hydration", label: "Hydration", match: (i) => i.tags.includes("humectant") },
+  { id: "barrier", label: "Barrier support", match: (i) => i.tags.includes("barrier") },
+  { id: "soothing", label: "Soothing", match: (i) => i.tags.includes("soothing") },
+  { id: "brightening", label: "Brightening", match: (i) => i.tags.includes("brightening") },
+  { id: "antioxidants", label: "Antioxidants", match: (i) => i.tags.includes("antioxidant") },
+  {
+    id: "renewal",
+    label: "Exfoliation / renewal",
+    match: (i) => ["exfoliant", "aha", "bha", "retinoid"].some((t) => i.tags.includes(t as IngredientTag)),
+  },
+  { id: "sun", label: "UV protection", match: (i) => i.tags.includes("spf") },
+  {
+    id: "actives",
+    label: "Other actives",
+    match: (i) =>
+      i.tags.includes("active") &&
+      !["exfoliant", "aha", "bha", "retinoid"].some((t) => i.tags.includes(t as IngredientTag)),
+  },
+  { id: "emollients", label: "Emollients / occlusives", match: (i) => ["emollient", "oil", "silicone"].some((t) => i.tags.includes(t as IngredientTag)) },
+  { id: "cleansing", label: "Cleansing surfactants", match: (i) => ["surfactant", "sulfate"].some((t) => i.tags.includes(t as IngredientTag)) },
+  { id: "fragrance", label: "Scent / fragrance", match: (i) => ["fragrance", "essential-oil"].some((t) => i.tags.includes(t as IngredientTag)) },
+  { id: "preservation", label: "Preservation", match: (i) => i.tags.includes("preservative") },
+];
+
+function buildRoles(parsed: ParsedIngredient[]): IngredientRole[] {
+  const out: IngredientRole[] = [];
+  for (const def of ROLE_DEFS) {
+    const examples: string[] = [];
+    let count = 0;
+    for (const p of parsed) {
+      if (!p.info || !def.match(p.info)) continue;
+      count++;
+      if (examples.length < 3 && !examples.includes(p.info.inci)) examples.push(p.info.inci);
+    }
+    if (count > 0) out.push({ id: def.id, label: def.label, count, examples });
+  }
+  return out;
+}
+
+function addWatch(list: FlaggedIngredient[], raw: string, info: IngredientInfo, reason: string, scope: FlagScope = "contextual") {
   if (list.some((w) => w.info.id === info.id)) return;
-  list.push({ raw, info, reason });
+  list.push({ raw, info, reason, scope });
 }
 function dedupeWatch(list: FlaggedIngredient[]): FlaggedIngredient[] {
   const seen = new Set<string>();
@@ -586,11 +689,11 @@ function dedupeWatch(list: FlaggedIngredient[]): FlaggedIngredient[] {
 }
 
 export function scoreVerdict(score: number): { label: string; blurb: string; tone: Tone } {
-  if (score >= 85) return { label: "Green flag", blurb: "Lovely formula. Your skin will probably get on with this.", tone: "good" };
-  if (score >= 70) return { label: "Pretty good", blurb: "Solid. A couple of things worth keeping an eye on.", tone: "good" };
-  if (score >= 55) return { label: "Mixed bag", blurb: "Some good stuff, some question marks — especially for your skin.", tone: "ok" };
-  if (score >= 40) return { label: "Tread carefully", blurb: "Not a hard no, but your skin might have opinions.", tone: "watch" };
-  return { label: "High drama", blurb: "Lots of potential triggers in here. Patch test — or skip.", tone: "caution" };
+  if (score >= 85) return { label: "Green flag", blurb: "Gentle-looking lineup on paper. Skin has the final vote — patch test and see how yours feels.", tone: "good" };
+  if (score >= 70) return { label: "Pretty good", blurb: "Solid lineup on paper, with a couple of details worth watching for your skin.", tone: "good" };
+  if (score >= 55) return { label: "Mixed bag", blurb: "Some helpful ingredients, some maybes. How your skin responds matters more than the list.", tone: "ok" };
+  if (score >= 40) return { label: "Tread carefully", blurb: "A few common triggers here. Not a hard no — patch test and introduce slowly if you try it.", tone: "watch" };
+  return { label: "High drama", blurb: "Lots of potential triggers on this label. Patch test carefully or give it a miss — your call.", tone: "caution" };
 }
 
 export function scoreColor(score: number): string {

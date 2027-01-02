@@ -263,11 +263,22 @@ export async function exportAll(): Promise<SyncEnvelope> {
   };
 }
 
+/** Deterministic winner for two versions of the same record (commutative on timestamp ties). */
+function pickNewer<T extends { updatedAt: number }>(a: T, b: T): T {
+  if (a.updatedAt !== b.updatedAt) return b.updatedAt > a.updatedAt ? b : a;
+  // Equal timestamps can happen across devices. Pick by canonical JSON so
+  // merge(local, remote) and merge(remote, local) agree on the same winner.
+  return JSON.stringify(b) > JSON.stringify(a) ? b : a;
+}
+
 /**
- * Merge two snapshots: newest `updatedAt` wins per record, deletes are carried
- * as tombstones, and the profile is taken from whichever side changed last.
+ * Merge two snapshots: newest `updatedAt` wins per record (ties broken
+ * deterministically), deletes are carried as tombstones, and the profile is
+ * taken from whichever side changed last. The result is order-independent and
+ * idempotent so two devices that merge the same two snapshots end up with the
+ * same data.
  */
-export function mergeEnvelopes(local: SyncEnvelope, remote: SyncEnvelope): SyncEnvelope {
+export function mergeEnvelopes(local: SyncEnvelope, remote: SyncEnvelope, now = Date.now()): SyncEnvelope {
   const tombMap = new Map<string, number>();
   for (const t of [...local.tombstones, ...remote.tombstones]) {
     tombMap.set(t.id, Math.max(tombMap.get(t.id) || 0, t.at));
@@ -284,47 +295,56 @@ export function mergeEnvelopes(local: SyncEnvelope, remote: SyncEnvelope): SyncE
     for (const rec of [...a, ...b]) {
       if (isDeleted(collection, rec.id, rec.updatedAt)) continue;
       const cur = map.get(rec.id);
-      if (!cur || rec.updatedAt > cur.updatedAt) map.set(rec.id, rec);
+      map.set(rec.id, cur ? pickNewer(cur, rec) : rec);
     }
-    return [...map.values()];
+    return [...map.values()].sort((x, y) => x.id.localeCompare(y.id));
   };
 
   const mergeByKey = <T extends { dateKey: string; updatedAt: number }>(a: T[], b: T[]): T[] => {
     const map = new Map<string, T>();
     for (const rec of [...a, ...b]) {
       const cur = map.get(rec.dateKey);
-      if (!cur || rec.updatedAt > cur.updatedAt) map.set(rec.dateKey, rec);
+      map.set(rec.dateKey, cur ? pickNewer(cur, rec) : rec);
     }
-    return [...map.values()];
+    return [...map.values()].sort((x, y) => x.dateKey.localeCompare(y.dateKey));
   };
 
   const photos = mergeById("photos", local.photos, remote.photos);
   const products = mergeById("products", local.products, remote.products);
   const steps = mergeById("steps", local.steps, remote.steps);
 
-  // Keep a blob only for photos that survived the merge. When both sides have
-  // the same photo, prefer the blob from the side whose metadata won.
+  // Keep a blob only for photos that survived the merge. Prefer the blob from
+  // the side whose metadata won; on equal timestamps choose deterministically
+  // so both sides pick the same image.
   const blobs: Record<string, string> = {};
   for (const p of photos) {
     const key = `photo:${p.id}`;
     const localPhoto = local.photos.find((x) => x.id === p.id);
-    const winnerIsRemote = !localPhoto || p.updatedAt > localPhoto.updatedAt;
-    const preferred = winnerIsRemote ? remote.blobs[key] : local.blobs[key];
-    const fallback = local.blobs[key] || remote.blobs[key];
-    if (preferred || fallback) blobs[key] = (preferred || fallback)!;
+    const remotePhoto = remote.photos.find((x) => x.id === p.id);
+    const lb = local.blobs[key];
+    const rb = remote.blobs[key];
+    let chosen: string | undefined;
+    if (localPhoto && remotePhoto && localPhoto.updatedAt === remotePhoto.updatedAt) {
+      chosen = lb && rb ? (lb >= rb ? lb : rb) : lb || rb;
+    } else {
+      const winnerIsRemote = !localPhoto || (!!remotePhoto && pickNewer(localPhoto, remotePhoto) === remotePhoto);
+      chosen = (winnerIsRemote ? rb : lb) || lb || rb;
+    }
+    if (chosen) blobs[key] = chosen;
   }
 
-  const profile =
-    remote.profile.updatedAt > local.profile.updatedAt ? remote.profile : local.profile;
+  const profile = pickNewer(local.profile, remote.profile);
 
   // Keep tombstones that are recent enough or still relevant (older than 120
   // days are pruned). Records older than their tombstone stay hidden.
-  const cutoff = Date.now() - 120 * 86400000;
-  const keptTombstones = tombstones.filter((t) => t.at >= cutoff);
+  const cutoff = now - 120 * 86400000;
+  const keptTombstones = tombstones
+    .filter((t) => t.at >= cutoff)
+    .sort((a, b) => a.id.localeCompare(b.id));
 
   return {
     version: 1,
-    exportedAt: Date.now(),
+    exportedAt: now,
     profile,
     photos,
     blobs,
@@ -336,8 +356,69 @@ export function mergeEnvelopes(local: SyncEnvelope, remote: SyncEnvelope): SyncE
   };
 }
 
+export interface ImportReport {
+  /** Total photos in the imported result. */
+  totalPhotos: number;
+  /** Full-size photo blobs stored successfully. */
+  restoredBlobs: number;
+  /** Photo ids whose full-size blob was absent from the backup/snapshot. */
+  missingBlobs: string[];
+  /** Photo ids whose blob data was present but couldn't be decoded. */
+  corruptBlobs: string[];
+}
+
+export interface ImportResult {
+  envelope: SyncEnvelope;
+  report: ImportReport;
+}
+
+/** Decode the full-size photo blobs for a set of photo ids, recording failures instead of hiding them. */
+export function decodeImportBlobs(
+  photoIds: string[],
+  blobMap: Record<string, string>,
+): { blobs: { id: string; blob: Blob }[]; missing: string[]; corrupt: string[] } {
+  const blobs: { id: string; blob: Blob }[] = [];
+  const missing: string[] = [];
+  const corrupt: string[] = [];
+  for (const id of photoIds) {
+    const dataUrl = blobMap[`photo:${id}`];
+    if (!dataUrl) {
+      missing.push(id);
+      continue;
+    }
+    try {
+      blobs.push({ id, blob: dataUrlToBlob(dataUrl) });
+    } catch {
+      corrupt.push(id);
+    }
+  }
+  return { blobs, missing, corrupt };
+}
+
+/** Inspect a backup before importing to see whether full-size photo blobs are all present. */
+export function previewImportReport(env: SyncEnvelope): ImportReport {
+  const decoded = decodeImportBlobs(env.photos.map((p) => p.id), env.blobs || {});
+  return {
+    totalPhotos: env.photos.length,
+    restoredBlobs: decoded.blobs.length,
+    missingBlobs: decoded.missing,
+    corruptBlobs: decoded.corrupt,
+  };
+}
+
+/** Human-readable warning when a restore left some full-size photos behind. */
+export function importReportWarning(report: ImportReport): string | null {
+  const missing = report.missingBlobs.length;
+  const corrupt = report.corruptBlobs.length;
+  if (!missing && !corrupt) return null;
+  const parts: string[] = [];
+  if (missing) parts.push(`${missing} check-in${missing === 1 ? "" : "s"} had no full-size photo in the file`);
+  if (corrupt) parts.push(`${corrupt} full-size photo${corrupt === 1 ? "" : "s"} couldn't be read`);
+  return `${parts.join(" and ")}. Scores, notes and thumbnails were restored; full-size images may be missing on this device. Re-export a full backup from the original device if you need them.`;
+}
+
 /** Write a snapshot into IndexedDB. `replace` wipes existing data first. */
-export async function importAll(env: SyncEnvelope, mode: "merge" | "replace" = "merge"): Promise<SyncEnvelope> {
+export async function importAll(env: SyncEnvelope, mode: "merge" | "replace" = "merge"): Promise<ImportResult> {
   const db = await getDb();
   let target = env;
   if (mode === "merge") {
@@ -354,17 +435,14 @@ export async function importAll(env: SyncEnvelope, mode: "merge" | "replace" = "
   const staleProductIds = mode === "replace" ? [] : (await db.getAllKeys("products")).filter((id) => !targetProductIds.has(String(id)));
   const staleStepIds = mode === "replace" ? [] : (await db.getAllKeys("steps")).filter((id) => !targetStepIds.has(String(id)));
 
-  const decodedBlobs: { id: string; blob: Blob }[] = [];
-  for (const [key, dataUrl] of Object.entries(target.blobs || {})) {
-    if (!key.startsWith("photo:")) continue;
-    const id = key.slice("photo:".length);
-    if (!targetPhotoIds.has(id)) continue;
-    try {
-      decodedBlobs.push({ id, blob: dataUrlToBlob(dataUrl) });
-    } catch {
-      /* skip corrupt blob, photo still has thumb */
-    }
-  }
+  const decoded = decodeImportBlobs(target.photos.map((p) => p.id), target.blobs || {});
+  const decodedBlobs = decoded.blobs;
+  const report: ImportReport = {
+    totalPhotos: target.photos.length,
+    restoredBlobs: decodedBlobs.length,
+    missingBlobs: decoded.missing,
+    corruptBlobs: decoded.corrupt,
+  };
 
   const stores = ["meta", "photos", "blobs", "products", "steps", "logs", "feelings", "tombstones"] as const;
   const tx = db.transaction(stores, "readwrite");
@@ -391,7 +469,7 @@ export async function importAll(env: SyncEnvelope, mode: "merge" | "replace" = "
     ...target.tombstones.map((t) => tx.objectStore("tombstones").put(t)),
   ]);
   await tx.done;
-  return target;
+  return { envelope: target, report };
 }
 
 export async function estimateStorage(): Promise<{ usage: number; quota: number; persisted: boolean }> {

@@ -71,13 +71,29 @@ export default function RoutinePage() {
   const [confirmTemplate, setConfirmTemplate] = useState<string | null>(null);
   const [fire, setFire] = useState(0);
   const [notifStatus, setNotifStatus] = useState<NotificationPermission | "unsupported">("default");
+  const [irritated, setIrritated] = useState(false);
   const today = todayKey();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!("Notification" in window)) setNotifStatus("unsupported");
     else setNotifStatus(Notification.permission);
+    try {
+      setIrritated(window.localStorage.getItem("cheeky.routine.irritated") === "1");
+    } catch {
+      /* ignore */
+    }
   }, []);
+
+  const toggleIrritated = (on: boolean) => {
+    setIrritated(on);
+    try {
+      if (on) window.localStorage.setItem("cheeky.routine.irritated", "1");
+      else window.localStorage.removeItem("cheeky.routine.irritated");
+    } catch {
+      /* ignore */
+    }
+  };
 
   const amSteps = useMemo(() => orderedSteps(steps, "AM"), [steps]);
   const pmSteps = useMemo(() => orderedSteps(steps, "PM"), [steps]);
@@ -93,7 +109,7 @@ export default function RoutinePage() {
   const done = amDone + pmDone;
   const allDone = total > 0 && done === total;
 
-  const notes = useMemo(() => analyzeRoutine(steps, products, profile), [steps, products, profile]);
+  const notes = useMemo(() => analyzeRoutine(steps, products, profile, { irritated }), [steps, products, profile, irritated]);
   const warnings = notes.filter((n) => n.level === "warn");
   const streak = useMemo(() => computeStreak(logs, steps, today), [logs, steps, today]);
 
@@ -467,14 +483,19 @@ export default function RoutinePage() {
             {/* Clash checks */}
             <section data-reveal className="glass card-pad">
               <SectionTitle
-                title="Clash checks & smart tips"
-                sub="Read from the ingredients in the products linked to your steps. Unlinked steps are guessed from their names — link a shelf product for a sharper read."
+                title="Routine checks & smart tips"
+                sub="Read from the ingredients in products linked to your steps. Unlinked steps are guessed from their names — link a shelf product for a sharper read. These are precautions, not hard rules: frequency, concentration and your own tolerance matter."
               />
+              <label className="btn btn-sm mb-3 cursor-pointer select-none" title="Adds extra context to the precautions below">
+                <input type="checkbox" className="sr-only" checked={irritated} onChange={(e) => toggleIrritated(e.target.checked)} />
+                <span className="switch" data-on={irritated} aria-hidden><span /></span>
+                My skin feels irritated today
+              </label>
               {warnings.length > 0 && (
                 <div className="mb-3 flex items-start gap-2.5 rounded-2xl px-3.5 py-3" style={{ background: "color-mix(in srgb, var(--danger) 10%, transparent)", border: "1px solid color-mix(in srgb, var(--danger) 28%, transparent)" }}>
                   <ShieldAlert size={17} className="mt-0.5 flex-none" style={{ color: "var(--danger)" }} />
                   <p className="text-[0.84rem] leading-snug" style={{ color: "var(--ink-soft)" }}>
-                    <strong>{warnings.length} thing{warnings.length === 1 ? "" : "s"} worth untangling</strong> in your current setup. Nothing catastrophic — just easier for your skin if you space them out.
+                    <strong>{warnings.length} precaution{warnings.length === 1 ? "" : "s"} worth considering</strong> in your current setup. Not a verdict and nothing catastrophic — just easier for some skin if you space them out{warnings.length > 0 ? " or watch how yours feels" : ""}.{irritated ? " Since your skin feels irritated today, go gentler than usual." : ""}
                   </p>
                 </div>
               )}
@@ -501,6 +522,13 @@ export default function RoutinePage() {
                       <h3 className="text-[0.9rem] font-bold leading-snug">{n.title}</h3>
                     </div>
                     <p className="muted mt-1 pl-4 text-[0.84rem] leading-relaxed">{n.detail}</p>
+                    {n.context && n.context.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1 pl-4">
+                        {n.context.map((line) => (
+                          <span key={line} className="chip !py-0.5 !text-[0.72rem]">{line}</span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

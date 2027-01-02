@@ -18,7 +18,7 @@ import {
   WandSparkles,
 } from "lucide-react";
 import { useApp, makeId } from "@/components/AppProvider";
-import { Confetti, InlineError, Notice, ScoreBar, ScoreRing, Skeleton, scoreWord } from "@/components/ui";
+import { Confetti, InlineError, Notice, ScoreBar, ScoreRing, Skeleton } from "@/components/ui";
 import { analyzeImageBlob } from "@/lib/analysis";
 import { compressImage, makeThumbnail } from "@/lib/image";
 import { todayKey } from "@/lib/format";
@@ -360,31 +360,43 @@ export default function ScanPage() {
                 <div>
                   <p className="kicker">Check-in saved</p>
                   <h2 className="font-display mt-1 text-[1.6rem] font-semibold">
-                    {scoreWord(result.overall)} <span className="gradient-text">— here&apos;s the read.</span>
+                    Here&apos;s what the <span className="gradient-text">photo suggests.</span>
                   </h2>
                   <p className="muted mt-1 text-[0.84rem]">
                     {new Date(result.createdAt).toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <span className="chip">
-                    <Sun size={12} /> {LIGHT_LABEL[result.analysis.lighting]}
-                  </span>
-                  <span className="chip">Confidence {Math.round(result.analysis.confidence * 100)}%</span>
+              </div>
+
+              <div className="mt-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-[1.08rem] font-semibold">Six visual indicators</h3>
+                  <span className="faint text-[0.76rem]">Relative signals — higher means calmer, clearer or more even in this photo</span>
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-x-7 gap-y-4 sm:grid-cols-2">
+                  {CONCERNS.map((c) => (
+                    <ScoreBar key={c.key} label={c.label} value={result.scores[c.key]} color={c.color} hint={c.hint} />
+                  ))}
                 </div>
               </div>
 
-              <div className="mt-5 grid grid-cols-1 items-center gap-5 sm:grid-cols-[auto_minmax(0,1fr)]">
-                <div className="mx-auto flex flex-col items-center">
-                  <ScoreRing value={result.overall} size={148} stroke={11} label="overall" />
-                  <div className="muted mt-2 text-[0.78rem]">
-                    {result.analysis.skinCoverage >= 0.25 ? `${Math.round(result.analysis.skinCoverage * 100)}% skin in frame` : "Little skin detected in the centre"}
+              <div className="glass-flat mt-5 flex flex-wrap items-center gap-4 px-4 py-3.5">
+                <ScoreRing value={result.overall} size={84} stroke={8} label="overall" />
+                <div className="min-w-0 flex-1 basis-60">
+                  <p className="kicker">Overall visual estimate</p>
+                  <p className="mt-1 text-[0.84rem] font-semibold">A summary of the six indicators above — not a skin-health score.</p>
+                  <p className="muted mt-1 text-[0.78rem] leading-snug">
+                    Confidence describes photo quality — lighting, evenness and how much skin is in frame — not how good your skin is.
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    <span className="chip">
+                      <Sun size={12} /> {LIGHT_LABEL[result.analysis.lighting]}
+                    </span>
+                    <span className="chip">Confidence {Math.round(result.analysis.confidence * 100)}%</span>
+                    <span className="chip">
+                      {result.analysis.skinCoverage >= 0.25 ? `${Math.round(result.analysis.skinCoverage * 100)}% skin in frame` : "Little skin in the centre"}
+                    </span>
                   </div>
-                </div>
-                <div className="space-y-3.5">
-                  {CONCERNS.map((c) => (
-                    <ScoreBar key={c.key} label={c.label} value={result.scores[c.key]} color={c.color} hint={c.hint} compact />
-                  ))}
                 </div>
               </div>
 

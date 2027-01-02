@@ -121,6 +121,9 @@ export type ProductCategory =
 
 export type ProductSource = "catalog" | "lookup" | "ocr" | "manual";
 
+export const SHELF_STATUSES = ["using", "trial", "paused", "finished", "stopped"] as const;
+export type ShelfStatus = (typeof SHELF_STATUSES)[number];
+
 export interface Product {
   id: string;
   name: string;
@@ -131,6 +134,12 @@ export interface Product {
   source: ProductSource;
   imageUrl?: string;
   notes?: string;
+  /** What's happening with this product on your shelf. Optional; older data has none. */
+  shelfStatus?: ShelfStatus;
+  /** Short reason for the status, e.g. "broke me out" or "ran out". */
+  statusNote?: string;
+  /** When the status last changed (used for the progress timeline). */
+  statusUpdatedAt?: number;
   createdAt: number;
   updatedAt: number;
 }

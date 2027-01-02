@@ -29,8 +29,8 @@ import {
 import { useApp } from "@/components/AppProvider";
 import ProfileSheet from "@/components/ProfileSheet";
 import { InlineError, Notice, SectionTitle, Skeleton } from "@/components/ui";
-import { estimateStorage, requestPersistence, exportAll } from "@/lib/db";
-import { deriveSyncId, keyStrength } from "@/lib/sync";
+import { estimateStorage, requestPersistence, exportAll, importReportWarning } from "@/lib/db";
+import { keyStrength } from "@/lib/sync";
 import { buildBackup, downloadText, validateEnvelope } from "@/lib/export";
 import { formatTime, todayKey } from "@/lib/format";
 import { formatBytes } from "@/lib/image";
@@ -53,6 +53,7 @@ export default function SettingsPage() {
     syncStatus,
     setSyncKey,
     clearSyncKey,
+    setSyncRemember,
     setSyncAuto,
     runSync,
     replaceFromEnvelope,
@@ -64,7 +65,7 @@ export default function SettingsPage() {
   const [showKey, setShowKey] = useState(false);
   const [keyError, setKeyError] = useState<string | null>(null);
   const [confirmForget, setConfirmForget] = useState(false);
-  const [syncIdPreview, setSyncIdPreview] = useState<string>("");
+  const [rememberKey, setRememberKey] = useState(false);
   const [storage, setStorage] = useState<{ usage: number; quota: number; persisted: boolean } | null>(null);
   const [storageError, setStorageError] = useState<string | null>(null);
   const [persistBusy, setPersistBusy] = useState(false);
@@ -87,31 +88,6 @@ export default function SettingsPage() {
   useEffect(() => {
     if (ready) void loadStorage();
   }, [ready, photos.length, products.length, steps.length, loadStorage]);
-
-  // Show a non-reversible fingerprint of the sync id so two devices can confirm
-  // they typed the same key, without ever displaying the key itself.
-  useEffect(() => {
-    let alive = true;
-    const raw = (() => {
-      try {
-        return localStorage.getItem("cheeky.sync.key") || "";
-      } catch {
-        return "";
-      }
-    })();
-    if (!raw) {
-      setSyncIdPreview("");
-      return;
-    }
-    deriveSyncId(raw)
-      .then((id) => {
-        if (alive) setSyncIdPreview(id.slice(0, 8).toUpperCase().replace(/(.{4})/, "$1-"));
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [syncStatus.configured]);
 
   if (!ready) {
     return (
@@ -143,10 +119,15 @@ export default function SettingsPage() {
       setKeyError("Use at least 8 characters. Longer is much safer — this key is the only way to decrypt your synced data.");
       return;
     }
-    setSyncKey(keyInput.trim());
+    setSyncKey(keyInput.trim(), rememberKey);
     setKeyInput("");
     setShowKey(false);
-    toast("Sync key saved on this device only. Hit “Sync now” to push or pull.", "success");
+    toast(
+      rememberKey
+        ? "Sync key saved in this browser only. Hit “Sync now” to push or pull."
+        : "Sync key active for this session only — it clears on reload. Hit “Sync now” to push or pull.",
+      "success",
+    );
   };
 
   const doSync = async () => {
@@ -206,8 +187,10 @@ export default function SettingsPage() {
         throw new Error("That file isn't valid JSON. Pick a Cheeky backup (.json).");
       }
       const env: SyncEnvelope = validateEnvelope(raw);
-      await replaceFromEnvelope(env, "merge");
+      const { report } = await replaceFromEnvelope(env, "merge");
       toast(`Backup merged — ${env.photos.length} check-in${env.photos.length === 1 ? "" : "s"} and ${env.steps.length} routine step${env.steps.length === 1 ? "" : "s"} considered.`, "success");
+      const warning = importReportWarning(report);
+      if (warning) toast(warning, "default");
       await refresh();
     } catch (err) {
       setImportError(err instanceof Error ? err.message : "Couldn't read that backup file.");
@@ -423,8 +406,18 @@ export default function SettingsPage() {
                       <InlineError>{keyError}</InlineError>
                     </div>
                   )}
+                  <label className="btn btn-sm mt-3 cursor-pointer select-none" title="Keep the sync key in this browser's local storage so you don't have to re-enter it after a reload">
+                    <input
+                      type="checkbox"
+                      className="sr-only"
+                      checked={rememberKey}
+                      onChange={(e) => setRememberKey(e.target.checked)}
+                    />
+                    <span className="switch" data-on={rememberKey} aria-hidden><span /></span>
+                    Remember key on this device
+                  </label>
                   <p id="sync-key-help" className="faint mt-2 text-[0.78rem] leading-relaxed">
-                    The key is saved in this browser&apos;s local storage for convenience and shown masked above after you enable sync — never sent to our server. <strong>There is no “forgot key” recovery</strong> because we never have it. Lose the key, lose the synced copy (your local data is untouched). Use 4+ random words, or a password manager.
+                    By default the key lives in memory for this session only and clears on reload — you re-enter it when you want to sync. Turn on <strong>Remember key on this device</strong> to keep it in this browser&apos;s local storage. It is never sent to our server. <strong>There is no “forgot key” recovery</strong> because we never have it. Lose the key, lose the synced copy (your local data is untouched). Use 4+ random words, or a password manager.
                   </p>
                 </div>
 
@@ -443,7 +436,8 @@ export default function SettingsPage() {
                   <div className="min-w-0 flex-1">
                     <p className="text-[0.9rem] font-bold">Sync key is active on this device</p>
                     <p className="muted text-[0.78rem] leading-snug">
-                      Device fingerprint <span className="font-mono font-semibold" style={{ color: "var(--ink)" }}>{syncIdPreview || "…"}</span> — compare this on your other device to confirm the same key was typed.
+                      Device fingerprint <span className="font-mono font-semibold" style={{ color: "var(--ink)" }}>{syncStatus.fingerprint || "…"}</span> — compare this on your other device to confirm the same key was typed.
+                      {syncStatus.remembered ? " Key remembered in this browser." : " Key kept in memory for this session only — re-enter it after a reload."}
                     </p>
                   </div>
                 </div>
@@ -453,6 +447,16 @@ export default function SettingsPage() {
                     {syncStatus.busy ? <RefreshCw size={16} className="animate-spin" /> : <Cloud size={16} />}
                     {syncStatus.busy ? "Syncing…" : "Sync now"}
                   </button>
+                  <label className="btn cursor-pointer select-none" title="Keep the sync key in this browser's local storage so you don't have to re-enter it after a reload">
+                    <input
+                      type="checkbox"
+                      className="sr-only"
+                      checked={syncStatus.remembered}
+                      onChange={(e) => setSyncRemember(e.target.checked)}
+                    />
+                    <span className="switch" data-on={syncStatus.remembered} aria-hidden><span /></span>
+                    Remember key on this device
+                  </label>
                   <label className="btn cursor-pointer select-none" title="Automatically push changes a couple of seconds after you make them">
                     <input
                       type="checkbox"
@@ -489,7 +493,7 @@ export default function SettingsPage() {
                 )}
 
                 <p className="faint mt-3 text-[0.78rem] leading-relaxed">
-                  Everyone with this key shares the same encrypted snapshot, so only use it with your own devices. Synced snapshots are capped around 4 MB — plenty for text and small data, but a big library of full-size photos may hit the limit. Keep exporting JSON backups for those. Deletions sync via tombstones; a device that was offline for a long time still merges cleanly by newest record.
+                  Everyone with this key shares the same encrypted snapshot, so only use it with your own devices. Synced snapshots are capped around 4 MB — plenty for text and small data, but a big library of full-size photos may hit the limit. Keep exporting JSON backups for those. Deletions sync via tombstones; a device that was offline for a long time still merges cleanly by newest record. If two devices push at once, the writes are atomic: one wins and the other re-merges and retries, so nothing is silently overwritten.
                 </p>
                 <div className="mt-3">
                   <Notice tone="tip">
@@ -523,7 +527,7 @@ export default function SettingsPage() {
               )}
             </div>
             <p className="faint mt-2 text-[0.72rem] leading-relaxed">
-              Your sync key stays saved unless you press “Forget key” above; the encrypted snapshot on the server is not deleted by this button. Clearing browser site data for Cheeky has the same effect as this button.
+              The sync key stays in this tab (and in this browser only if you chose “Remember key on this device”) unless you press “Forget key” above; the encrypted snapshot on the server is not deleted by this button.
             </p>
           </section>
         </div>

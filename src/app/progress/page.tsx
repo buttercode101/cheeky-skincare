@@ -13,12 +13,15 @@ import {
   FileSpreadsheet,
   FileText,
   Flame,
+  FlaskConical,
   ImageOff,
   Info,
   Lightbulb,
+  ListChecks,
   RefreshCw,
   ScanFace,
   ShieldCheck,
+  Smile,
   Sparkles,
   Trash2,
   TrendingDown,
@@ -41,8 +44,10 @@ import { CONCERNS, type PhotoEntry, type SyncEnvelope } from "@/lib/types";
 import { formatShort, relativeDay, todayKey } from "@/lib/format";
 import { adherenceWindow, computeStreak } from "@/lib/routine";
 import { buildBackup, buildCsv, buildPdf, downloadBlob, downloadText, trendSummary, validateEnvelope, type ReportInput } from "@/lib/export";
-import { exportAll } from "@/lib/db";
+import { exportAll, importReportWarning, previewImportReport } from "@/lib/db";
 import { scoreColor } from "@/lib/ingredients";
+import { buildProgressStory } from "@/lib/story";
+import { shelfHeadline } from "@/lib/shelf";
 
 const LIGHT_LABEL: Record<string, string> = { good: "Good lighting", dim: "Dim lighting", bright: "Bright lighting", uneven: "Uneven lighting" };
 
@@ -51,6 +56,7 @@ export default function ProgressPage() {
   const { ready, profile, photos, products, steps, logs, feelings, removePhoto, replaceFromEnvelope, toast } = app;
   const [metric, setMetric] = useState<TrendMetric>("overall");
   const [showAll, setShowAll] = useState(false);
+  const [showAllStory, setShowAllStory] = useState(false);
   const [detailPhoto, setDetailPhoto] = useState<PhotoEntry | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -85,35 +91,19 @@ export default function ProgressPage() {
   const consistency30 = sched30 ? Math.round((done30 / sched30) * 100) : 0;
   const streak = useMemo(() => computeStreak(logs, steps, today), [logs, steps, today]);
 
-  const insights = useMemo(() => {
-    const out: { tone: "good" | "tip" | "warn"; text: string }[] = [];
-    if (photos.length === 0) {
-      out.push({ tone: "tip", text: "Log your first check-in and this page starts turning photos into patterns." });
-    } else if (photos.length === 1) {
-      out.push({ tone: "tip", text: "First check-in is in the books. Take another in a few days — same light, same angle — to unlock trends and before/after." });
-    } else {
-      const sorted = [...trends.perConcern].sort((a, b) => b.delta - a.delta);
-      const best = sorted[0];
-      const worst = sorted[sorted.length - 1];
-      if (trends.overallDelta !== null) {
-        if (trends.overallDelta >= 3) out.push({ tone: "good", text: `Overall is up ${trends.overallDelta} points since your first check-in. Whatever you're doing, keep doing that.` });
-        else if (trends.overallDelta <= -3) out.push({ tone: "warn", text: `Overall is down ${Math.abs(trends.overallDelta)} points since your first check-in. Lighting, sleep and hormones all show up in photos — check the trend, not one day.` });
-        else out.push({ tone: "tip", text: "Overall has held pretty steady. Consistency beats intensity — keep logging over weeks, not hours." });
-      }
-      if (best && best.delta >= 4) out.push({ tone: "good", text: `${best.label} improved the most: +${best.delta} points.` });
-      if (worst && worst.delta <= -4) out.push({ tone: "warn", text: `${worst.label} slipped ${Math.abs(worst.delta)} points. Worth a look: new product, stress, or just a different camera angle?` });
-      out.push({ tone: "tip", text: photos.length >= 5 ? `${photos.length} check-ins logged — your trend line is getting more honest with every one.` : "Two check-ins is a data point. Four or five in similar light starts telling a real story." });
-    }
-    if (sched30 > 0) {
-      out.push({
-        tone: consistency30 >= 70 ? "good" : "tip",
-        text: `Routine consistency over the last 30 days is ${consistency30}% (${done30}/${sched30} steps). ${consistency30 >= 70 ? "Your barrier is thriving on it." : "Aim for one more ticked step than last week — not perfection."}`,
-      });
-    } else if (steps.length === 0) {
-      out.push({ tone: "tip", text: "No routine yet. Add a couple of steps and your consistency heatmap will start filling in." });
-    }
-    return out.slice(0, 4);
-  }, [photos.length, trends, sched30, done30, consistency30, steps.length]);
+  const story = useMemo(
+    () =>
+      buildProgressStory({
+        photos,
+        products,
+        steps,
+        logs,
+        feelings: Object.values(feelings),
+        today,
+      }),
+    [photos, products, steps, logs, feelings, today],
+  );
+  const storyEvents = showAllStory ? story.events : story.events.slice(0, 12);
 
   const onPdf = async () => {
     if (pdfBusy) return;
@@ -178,8 +168,10 @@ export default function ProgressPage() {
     if (!pendingImport || importBusy) return;
     setImportBusy(true);
     try {
-      await replaceFromEnvelope(pendingImport, mode);
+      const { report } = await replaceFromEnvelope(pendingImport, mode);
       toast(mode === "merge" ? "Backup merged. Newest records won." : "Backup restored. Your device now matches that file.", "success");
+      const warning = importReportWarning(report);
+      if (warning) toast(warning, "default");
       setPendingImport(null);
     } catch {
       toast("That import didn't finish. Nothing was lost — try again.", "error");
@@ -413,30 +405,127 @@ export default function ProgressPage() {
               </>
             )}
           </section>
+
+          {/* Connected story timeline */}
+          <section className="glass card-pad" data-reveal>
+            <SectionTitle
+              title="Connected timeline"
+              sub="Check-ins, routine changes, shelf decisions and notes — in one place, in order. Close timing is not proof of cause and effect."
+            />
+            {story.events.length === 0 ? (
+              <p className="muted text-[0.84rem] leading-relaxed">
+                Nothing logged yet. Your check-ins, routine changes, product statuses and notes will gather here as you use Cheeky.
+              </p>
+            ) : (
+              <>
+                <div className="space-y-2">
+                  {storyEvents.map((ev) => {
+                    const Icon = ev.type === "checkin" ? Camera : ev.type === "routine" ? ListChecks : ev.type === "product" ? FlaskConical : Smile;
+                    const tint = ev.type === "checkin" ? "var(--accent)" : ev.type === "routine" ? "var(--violet)" : ev.type === "product" ? "var(--mint-deep)" : "var(--lemon)";
+                    return (
+                      <article key={ev.id} className="glass-flat flex items-start gap-2.5 p-3">
+                        <span className="mt-0.5 grid h-8 w-8 flex-none place-items-center rounded-xl" style={{ background: "color-mix(in srgb, " + tint + " 14%, transparent)", color: tint }}>
+                          <Icon size={15} />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                            <span className="text-[0.84rem] font-bold">{ev.title}</span>
+                            <span className="faint text-[0.72rem]">{relativeDay(ev.dateKey, today)}</span>
+                            {ev.tone === "watch" && <span className="chip !py-0.5 !text-[0.72rem]">Worth a look</span>}
+                          </div>
+                          <p className="muted mt-0.5 text-[0.8rem] leading-snug">{ev.detail}</p>
+                          {ev.meta && <p className="faint mt-0.5 text-[0.72rem]">{ev.meta}</p>}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+                {story.events.length > 12 && (
+                  <button type="button" className="btn btn-ghost btn-sm mt-3 w-full" onClick={() => setShowAllStory((v) => !v)}>
+                    {showAllStory ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                    {showAllStory ? "Show fewer" : `Show all ${story.events.length} timeline events`}
+                  </button>
+                )}
+              </>
+            )}
+          </section>
         </div>
 
         {/* ── Sidebar ─────────────────────────────────────────────────── */}
         <aside className="space-y-4 lg:col-span-4">
-          {/* Insights */}
+          {/* Connected story */}
           <section className="glass-tint p-5" data-reveal>
             <div className="flex items-center gap-2">
               <span className="grid h-9 w-9 place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
                 <Lightbulb size={17} style={{ color: "var(--lemon)" }} />
               </span>
               <div>
-                <p className="kicker">Pattern-spotting</p>
-                <h2 className="font-display text-[1.2rem] font-semibold leading-tight">What your data is saying</h2>
+                <p className="kicker">Connected progress</p>
+                <h2 className="font-display text-[1.2rem] font-semibold leading-tight">The story so far</h2>
               </div>
             </div>
             <div className="mt-3.5 space-y-2.5">
-              {insights.map((ins, i) => (
-                <div key={i} className="flex items-start gap-2.5 text-[0.84rem] leading-relaxed">
-                  <span className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: ins.tone === "good" ? "var(--mint-deep)" : ins.tone === "warn" ? "var(--accent-deep)" : "var(--violet)" }} />
-                  <span>{ins.text}</span>
+              {story.threads.map((t) => (
+                <div key={t.id} className="flex items-start gap-2.5 text-[0.84rem] leading-relaxed">
+                  <span className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: t.tone === "good" ? "var(--mint-deep)" : t.tone === "watch" ? "var(--accent-deep)" : "var(--violet)" }} />
+                  <span>
+                    <strong className="font-semibold">{t.label}.</strong> {t.text}
+                  </span>
                 </div>
               ))}
             </div>
-            <p className="faint mt-3 text-[0.72rem] leading-relaxed">Patterns, not prescriptions. Photos and routines are noisy data — trust your skin and a professional over any single number.</p>
+            {story.connections.length > 0 && (
+              <div className="mt-3 border-t pt-3" style={{ borderColor: "var(--line)" }}>
+                <p className="kicker mb-1.5">Nearby in time</p>
+                <div className="space-y-2">
+                  {story.connections.map((c, i) => (
+                    <p key={i} className="muted text-[0.78rem] leading-relaxed">{c}</p>
+                  ))}
+                </div>
+              </div>
+            )}
+            <p className="faint mt-3 text-[0.72rem] leading-relaxed">Descriptions, not diagnoses. Photos and routines are noisy data and timing is not proof of cause and effect — trust your skin and a professional over any single number.</p>
+          </section>
+
+          {/* Shelf status */}
+          <section className="glass card-pad" data-reveal>
+            <SectionTitle
+              title="Your shelf, honestly"
+              sub={story.shelf.entries.length > 0 ? `${shelfHeadline(story.shelf)}. What you own, what you use and what you stopped.` : "What you own, what you use and what you stopped."}
+              action={
+                <Link href="/products" className="btn btn-ghost btn-sm">
+                  Shelf <ArrowRight size={13} />
+                </Link>
+              }
+            />
+            {story.shelf.entries.length === 0 ? (
+              <p className="muted text-[0.84rem] leading-relaxed">
+                Nothing saved yet. Add a product from the shelf and set whether you&apos;re using it, trying it or stopped — future you will thank you.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {story.shelf.entries.map((e) => (
+                  <div key={e.product.id} className="glass-flat px-3 py-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-[0.84rem] font-semibold">{e.product.name}</p>
+                        <p className="faint truncate text-[0.72rem]">{e.product.brand}</p>
+                      </div>
+                      <span className="chip !py-0.5 !text-[0.72rem] font-semibold">{e.label}</span>
+                    </div>
+                    <p className="muted mt-1 text-[0.78rem] leading-snug">
+                      {e.reason
+                        ? `Why: ${e.reason}`
+                        : e.inRoutine
+                          ? `In routine: ${e.linkedSteps.map((st) => `${st.period} ${st.name}`).join(", ")}`
+                          : e.status === "unset"
+                            ? "Not linked to a routine step yet."
+                            : "No reason noted yet — add one on the product page."}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
 
           {/* Consistency heatmap */}
@@ -506,6 +595,18 @@ export default function ProgressPage() {
                 <p className="muted mt-1 text-[0.78rem] leading-relaxed">
                   <strong>Merge</strong> keeps what&apos;s on this device and adds the latest of each record. <strong>Replace</strong> wipes local data first.
                 </p>
+                {(() => {
+                  const preview = previewImportReport(pendingImport);
+                  const warn = importReportWarning(preview);
+                  if (!warn) return null;
+                  return (
+                    <div className="mt-2">
+                      <Notice tone="warn">
+                        <strong>Heads up before importing:</strong> {warn}
+                      </Notice>
+                    </div>
+                  );
+                })()}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" className="btn btn-primary btn-sm" onClick={() => confirmImport("merge")} disabled={importBusy}>
                     {importBusy ? "Importing…" : "Merge into my data"}

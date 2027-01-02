@@ -17,7 +17,12 @@ import { useApp, makeId } from "./AppProvider";
 import { analyzeProduct, scoreColor } from "@/lib/ingredients";
 import { sourceLabel } from "@/lib/products";
 import { SCHEDULE_PRESETS, STEP_META, STEP_ORDER, stepCategoryFromProduct } from "@/lib/routine";
-import type { Period, Product, RoutineStep, StepCategory } from "@/lib/types";
+import { SHELF_STATUS_META } from "@/lib/shelf";
+import { SHELF_STATUSES, type Period, type Product, type RoutineStep, type ShelfStatus, type StepCategory } from "@/lib/types";
+
+function currentTimestamp(): number {
+  return Date.now();
+}
 
 export default function ProductDetail({
   product,
@@ -38,8 +43,14 @@ export default function ProductDetail({
   const [presetId, setPresetId] = useState("daily");
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [statusNote, setStatusNote] = useState("");
 
   const isSavedInShelf = useMemo(() => products.some((p) => p.id === product?.id), [products, product]);
+  const savedProduct = useMemo(() => products.find((p) => p.id === product?.id), [products, product]);
+
+  useEffect(() => {
+    setStatusNote(savedProduct?.statusNote || "");
+  }, [savedProduct?.id, savedProduct?.statusNote]);
 
   useEffect(() => {
     if (!product) return;
@@ -88,6 +99,39 @@ export default function ProductDetail({
     await removeProduct(product.id);
     toast("Removed from your shelf.", "default");
     onClose();
+  };
+
+  const onSetStatus = async (status: ShelfStatus) => {
+    const current = savedProduct;
+    if (!current) return;
+    const now = currentTimestamp();
+    try {
+      await saveProduct({
+        ...current,
+        shelfStatus: status,
+        statusUpdatedAt: now,
+        updatedAt: now,
+      });
+      toast(`Marked as ${SHELF_STATUS_META[status].label.toLowerCase()}.`, "success");
+    } catch {
+      setError("Couldn't update that status. Try again.");
+    }
+  };
+
+  const saveStatusNote = async () => {
+    const current = savedProduct;
+    if (!current) return;
+    const note = statusNote.trim();
+    if ((current.statusNote || "") === note) return;
+    try {
+      await saveProduct({
+        ...current,
+        statusNote: note || undefined,
+        updatedAt: Date.now(),
+      });
+    } catch {
+      setError("Couldn't save that note. Try again.");
+    }
   };
 
   const onAddRoutine = async () => {
@@ -149,6 +193,7 @@ export default function ProductDetail({
                 <TonePill tone={analysis.verdict.tone}>
                   {analysis.verdict.label}
                 </TonePill>
+                <span className="chip" title={analysis.confidence.detail}>{analysis.confidence.label}</span>
                 <span className="chip">{sourceLabel(product.source)}</span>
               </div>
               <p className="muted mt-2 hidden text-[0.84rem] leading-snug sm:block">{analysis.verdict.blurb}</p>
@@ -156,25 +201,44 @@ export default function ProductDetail({
             <ScoreRing value={analysis.score} size={76} stroke={7} label="match" color={vColor} />
           </div>
           <p className="muted mt-3 text-[0.84rem] leading-snug sm:hidden">{analysis.verdict.blurb}</p>
+          <p className="faint mt-2 text-[0.76rem] leading-snug">
+            {analysis.ingredients.length > 0
+              ? `${analysis.knownCount} of ${analysis.ingredients.length} ingredients recognised. `
+              : ""}
+            Ingredient-match score — a rough guide from our dictionary and your profile, not a safety rating.
+          </p>
         </div>
 
         {analysis.lowConfidence && (
           <Notice tone="warn">
-            We only recognised a few ingredients on this label, so the score is a rough guess. Check the ingredient list photo or add it manually for a better read.
+            <strong>Low confidence read.</strong> {analysis.confidence.detail} Check the ingredient list photo or add it manually for a clearer read.
           </Notice>
         )}
 
         {analysis.flags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {analysis.flags.map((f) => (
-              <span key={f.key} className="chip" title={f.detail}>
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ background: f.tone === "good" ? "var(--mint)" : f.tone === "caution" ? "var(--danger)" : "var(--lemon)" }}
-                />
-                {f.label}
-              </span>
-            ))}
+          <div className="space-y-2">
+            {(["contextual", "universal"] as const).map((scope) => {
+              const list = analysis.flags.filter((f) => f.scope === scope);
+              if (!list.length) return null;
+              return (
+                <div key={scope}>
+                  <p className="faint mb-1 text-[0.72rem] font-semibold uppercase tracking-[0.1em]">
+                    {scope === "contextual" ? "Depends on your skin or how you use it" : "General use notes"}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {list.map((f) => (
+                      <span key={f.key} className="chip" title={f.detail}>
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{ background: f.tone === "good" ? "var(--mint)" : f.tone === "caution" ? "var(--danger)" : "var(--lemon)" }}
+                        />
+                        {f.label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
 
@@ -194,11 +258,81 @@ export default function ProductDetail({
 
         {error && <InlineError>{error}</InlineError>}
 
+        {/* Shelf status */}
+        {(saved || isSavedInShelf) && savedProduct && (
+          <div className="glass-flat p-3.5">
+            <p className="kicker mb-2">What&apos;s happening with it?</p>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Shelf status">
+              {SHELF_STATUSES.map((st) => {
+                const active = savedProduct.shelfStatus === st;
+                const meta = SHELF_STATUS_META[st];
+                return (
+                  <button
+                    key={st}
+                    type="button"
+                    className="chip transition-all active:scale-95"
+                    aria-pressed={active}
+                    onClick={() => onSetStatus(st)}
+                    title={meta.blurb}
+                    style={active ? { background: "var(--ink)", color: "var(--bg)", borderColor: "transparent" } : undefined}
+                  >
+                    {meta.label}
+                  </button>
+                );
+              })}
+            </div>
+            <label className="label mt-3" htmlFor="shelf-status-note">
+              Why? (optional)
+            </label>
+            <input
+              id="shelf-status-note"
+              className="input"
+              maxLength={120}
+              placeholder={SHELF_STATUS_META[savedProduct.shelfStatus || "using"].placeholder}
+              value={statusNote}
+              onChange={(e) => setStatusNote(e.target.value)}
+              onBlur={saveStatusNote}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  (e.currentTarget as HTMLInputElement).blur();
+                }
+              }}
+            />
+            <p className="faint mt-1.5 text-[0.72rem] leading-snug">
+              Shown on your shelf and progress timeline. No judgement — stopping something is useful data too.
+            </p>
+          </div>
+        )}
+
+        {/* What the ingredients do */}
+        {analysis.roles.length > 0 && (
+          <div>
+            <h3 className="font-display mb-2 flex items-center gap-1.5 text-[1.05rem] font-semibold">
+              <FlaskConical size={16} style={{ color: "var(--mint-deep)" }} /> What the ingredients do
+            </h3>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {analysis.roles.slice(0, 8).map((role) => (
+                <div key={role.id} className="glass-flat px-3.5 py-2.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[0.84rem] font-semibold">{role.label}</span>
+                    <span className="faint tnum text-[0.72rem]">{role.count}</span>
+                  </div>
+                  <p className="muted mt-0.5 text-[0.76rem] leading-snug">
+                    {role.examples.join(", ")}
+                    {role.count > role.examples.length ? "…" : ""}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Highlights */}
         {analysis.highlights.length > 0 && (
           <div>
             <h3 className="font-display mb-2 flex items-center gap-1.5 text-[1.05rem] font-semibold">
-              <Sparkles size={16} style={{ color: "var(--lemon)" }} /> The good stuff
+              <Sparkles size={16} style={{ color: "var(--lemon)" }} /> Ingredients doing the work
             </h3>
             <div className="space-y-2">
               {analysis.highlights.map((h) => (
@@ -217,9 +351,12 @@ export default function ProductDetail({
         {/* Watch list */}
         {analysis.watch.length > 0 && (
           <div>
-            <h3 className="font-display mb-2 flex items-center gap-1.5 text-[1.05rem] font-semibold">
+            <h3 className="font-display mb-1 flex items-center gap-1.5 text-[1.05rem] font-semibold">
               <ShieldAlert size={16} style={{ color: "var(--peach)" }} /> Keep an eye on
             </h3>
+            <p className="muted mb-2 text-[0.8rem] leading-snug">
+              Not automatically “bad” — these depend on your skin, how much is in the formula (labels don&apos;t say) and how often you use it.
+            </p>
             <div className="space-y-2">
               {analysis.watch.map((w) => (
                 <div
@@ -245,7 +382,10 @@ export default function ProductDetail({
         {/* Compatibility */}
         {analysis.compatibility.length > 0 && (
           <div>
-            <h3 className="font-display mb-2 text-[1.05rem] font-semibold">How to play nicely</h3>
+            <h3 className="font-display mb-1 text-[1.05rem] font-semibold">How to play nicely</h3>
+            <p className="muted mb-2 text-[0.8rem] leading-snug">
+              General precautions from common usage patterns — not hard rules. Frequency, concentration and your own tolerance matter.
+            </p>
             <div className="space-y-2">
               {analysis.compatibility.map((c, i) => (
                 <Notice key={i} tone={c.level === "warn" ? "warn" : c.level === "good" ? "good" : "tip"}>
@@ -340,15 +480,16 @@ export default function ProductDetail({
                   {showAllIngredients ? "Show fewer" : `Show all ${analysis.ingredients.length} ingredients`}
                 </button>
               )}
-              <p className="faint mt-2.5 text-[0.78rem] leading-relaxed">
-                Unknown ingredients aren&apos;t automatically “bad” — our dictionary is just honest about what it knows. Score = gentle formula + your profile (skin type &amp; concerns), not a safety certification.
-              </p>
             </>
           )}
         </div>
 
         <Notice tone="info">
-          Skincare is personal and labels change. Patch test new products, and if something stings, burns or persists, stop and ask a pharmacist or doctor. Cheeky gives you a head start, not a diagnosis.
+          <strong>What the label can&apos;t tell us:</strong> INCI lists don&apos;t show concentration, pH or how a formula is made, and everyone&apos;s skin is different. Unknown ingredients aren&apos;t assumed bad. The match score is a rough guide from our dictionary and your profile — not a safety rating, allergy test or diagnosis.
+        </Notice>
+
+        <Notice tone="info">
+          Skincare is personal and labels change. Patch test new products, and if something stings, burns or persists, stop and ask a pharmacist or doctor.
         </Notice>
       </div>
     </Sheet>

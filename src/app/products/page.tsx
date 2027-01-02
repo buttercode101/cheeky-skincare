@@ -19,6 +19,7 @@ import ManualProductSheet from "@/components/ManualProductSheet";
 import type { ManualPrefill } from "@/components/ManualProductSheet";
 import { EmptyState, Notice, ScoreRing, SectionTitle, Skeleton, TonePill } from "@/components/ui";
 import { analyzeProduct, CATEGORY_LABELS, scoreColor } from "@/lib/ingredients";
+import { buildShelf, shelfHeadline, SHELF_STATUS_META } from "@/lib/shelf";
 import {
   candidateToProduct,
   searchRemote,
@@ -29,7 +30,7 @@ import {
 import type { Product } from "@/lib/types";
 
 export default function ProductsPage() {
-  const { ready, products, profile } = useApp();
+  const { ready, products, profile, steps } = useApp();
   const [query, setQuery] = useState("");
   const [remote, setRemote] = useState<CatalogCandidate[]>([]);
   const [showAllResults, setShowAllResults] = useState(false);
@@ -98,6 +99,8 @@ export default function ProductsPage() {
   };
 
   const shelf = useMemo(() => [...products].sort((a, b) => b.updatedAt - a.updatedAt), [products]);
+  const shelfInfo = useMemo(() => buildShelf(products, steps), [products, steps]);
+  const shelfEntryById = useMemo(() => new Map(shelfInfo.entries.map((e) => [e.product.id, e])), [shelfInfo]);
 
   if (!ready) {
     return (
@@ -296,7 +299,11 @@ export default function ProductsPage() {
               Saved products {shelf.length > 0 && <span className="muted text-base font-normal">({shelf.length})</span>}
             </>
           }
-          sub={shelf.length > 0 ? "Tap any product for the full ingredient breakdown and to add it to your routine." : undefined}
+          sub={
+            shelf.length > 0
+              ? `What you own, what you're using and what you stopped — ${shelfHeadline(shelfInfo)}. Tap a product to update its status or see the breakdown.`
+              : undefined
+          }
         />
         {shelf.length === 0 ? (
           <div className="glass">
@@ -325,6 +332,8 @@ export default function ProductsPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {shelf.map((p) => {
               const a = analyzeProduct(p.ingredientsText, { skinType: profile.skinType, concerns: profile.concerns });
+              const entry = shelfEntryById.get(p.id);
+              const statusMeta = entry && entry.status !== "unset" ? SHELF_STATUS_META[entry.status] : null;
               return (
                 <button
                   key={p.id}
@@ -347,9 +356,37 @@ export default function ProductsPage() {
                     <ScoreRing value={a.score} size={58} stroke={6} color={scoreColor(a.score)} />
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    {entry && (
+                      <span
+                        className="chip !py-0.5 !text-[0.72rem] font-semibold"
+                        style={{
+                          background:
+                            entry.status === "using" || entry.status === "trial"
+                              ? "color-mix(in srgb, var(--mint) 18%, transparent)"
+                              : entry.status === "stopped"
+                                ? "color-mix(in srgb, var(--danger) 12%, transparent)"
+                                : undefined,
+                          borderColor:
+                            entry.status === "using" || entry.status === "trial"
+                              ? "color-mix(in srgb, var(--mint) 34%, transparent)"
+                              : entry.status === "stopped"
+                                ? "color-mix(in srgb, var(--danger) 28%, transparent)"
+                                : undefined,
+                        }}
+                      >
+                        {entry.label}
+                        {entry.inRoutine ? " · in routine" : ""}
+                      </span>
+                    )}
                     <TonePill tone={a.verdict.tone}>{a.verdict.label}</TonePill>
                     <span className="chip !py-0.5 !text-[0.72rem]">{CATEGORY_LABELS[p.category]}</span>
                   </div>
+                  {entry?.reason && (
+                    <p className="muted mt-2 line-clamp-2 text-[0.78rem] leading-snug">
+                      {statusMeta ? `${statusMeta.label} because: ` : "Why: "}
+                      {entry.reason}
+                    </p>
+                  )}
                   {a.flags.filter((f) => f.tone === "caution").length > 0 && (
                     <p className="muted mt-2 text-[0.78rem] leading-snug">
                       Watch: {a.flags.filter((f) => f.tone === "caution").map((f) => f.label.toLowerCase()).join(", ")}

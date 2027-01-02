@@ -9,6 +9,7 @@ import {
   exportAll,
   getProfile,
   importAll,
+  type ImportResult,
   listFeelings,
   listLogs,
   listPhotos,
@@ -23,7 +24,7 @@ import {
   setMeta,
 } from "@/lib/db";
 import { mergeEnvelopes } from "@/lib/db";
-import { SYNC_AUTO_STORAGE, SYNC_KEY_STORAGE, syncNow } from "@/lib/sync";
+import { SYNC_AUTO_STORAGE, SYNC_KEY_STORAGE, SYNC_REMEMBER_STORAGE, deriveSyncId, syncNow } from "@/lib/sync";
 import { todayKey } from "@/lib/format";
 import { toggleStepLog } from "@/lib/routine";
 import type {
@@ -47,11 +48,15 @@ interface ToastItem {
 
 export interface SyncStatus {
   configured: boolean;
+  /** Whether the passphrase is persisted in localStorage (opt-in) or only in memory. */
+  remembered: boolean;
   auto: boolean;
   busy: boolean;
   lastSync?: number;
   message?: string;
   error?: boolean;
+  /** Short non-reversible sync-id fingerprint, safe to display for device matching. */
+  fingerprint?: string;
 }
 
 interface AppContextValue {
@@ -77,12 +82,13 @@ interface AppContextValue {
   addSteps: (steps: RoutineStep[]) => Promise<void>;
   toggleStep: (dateKey: string, period: Period, stepId: string) => Promise<void>;
   setFeeling: (mood: FeelingLog["mood"], note?: string, dateKey?: string) => Promise<void>;
-  replaceFromEnvelope: (env: SyncEnvelope, mode?: "merge" | "replace") => Promise<void>;
+  replaceFromEnvelope: (env: SyncEnvelope, mode?: "merge" | "replace") => Promise<ImportResult>;
   wipeAll: () => Promise<void>;
   refresh: () => Promise<void>;
   syncStatus: SyncStatus;
-  setSyncKey: (key: string) => void;
+  setSyncKey: (key: string, remember?: boolean) => void;
   clearSyncKey: () => void;
+  setSyncRemember: (on: boolean) => void;
   setSyncAuto: (on: boolean) => void;
   runSync: () => Promise<{ ok: boolean; message: string }>;
   pullOnly?: never;
@@ -94,8 +100,18 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 const KEY_STORE = SYNC_KEY_STORAGE;
+const REMEMBER_STORE = SYNC_REMEMBER_STORAGE;
 const AUTO_STORE = SYNC_AUTO_STORAGE;
 const LAST_STORE = "cheeky.sync.last";
+
+async function shortFingerprint(key: string): Promise<string | undefined> {
+  try {
+    const id = await deriveSyncId(key);
+    return id.slice(0, 8).toUpperCase().replace(/(.{4})/, "$1-");
+  } catch {
+    return undefined;
+  }
+}
 
 function readLocal(key: string): string | null {
   try {
@@ -125,10 +141,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemePref>("dark");
   const [resolvedTheme, setResolvedTheme] = useState<"dark" | "light">("dark");
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const [syncStatus, setSyncStatus] = useState<SyncStatus>({ configured: false, auto: false, busy: false });
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>({ configured: false, remembered: false, auto: false, busy: false });
   const [mutationTick, setMutationTick] = useState(0);
   const toastId = useRef(0);
   const syncing = useRef(false);
+  const syncKeyRef = useRef("");
 
   const toast = useCallback((message: string, tone: ToastTone = "default") => {
     const id = ++toastId.current;
@@ -191,10 +208,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const storedTheme = (readLocal("cheeky.theme") as ThemePref | null) || "dark";
       setThemeState(storedTheme);
       applyTheme(storedTheme);
-      const key = readLocal(KEY_STORE);
+      // The sync passphrase is held in memory by default. If an older build
+      // left it in localStorage without an explicit opt-in, move it into memory
+      // for this session and remove the stored copy so a reload asks again.
+      const storedKey = readLocal(KEY_STORE) || "";
+      const rememberedFlag = readLocal(REMEMBER_STORE) === "1";
+      const keepStored = !!storedKey && rememberedFlag;
+      if (storedKey) {
+        syncKeyRef.current = storedKey;
+        if (!keepStored) writeLocal(KEY_STORE, null);
+      }
       const auto = readLocal(AUTO_STORE) === "1";
       const last = Number(readLocal(LAST_STORE) || 0) || undefined;
-      setSyncStatus({ configured: !!key, auto, busy: false, lastSync: last });
+      const fingerprint = storedKey ? await shortFingerprint(storedKey) : undefined;
+      setSyncStatus({ configured: !!storedKey, remembered: keepStored, auto, busy: false, lastSync: last, fingerprint });
       await load();
       setReady(true);
     })();
@@ -335,9 +362,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const replaceFromEnvelope = useCallback(
     async (env: SyncEnvelope, mode: "merge" | "replace" = "merge") => {
-      await importAll(env, mode);
+      const result = await importAll(env, mode);
       await load();
       bump();
+      return result;
     },
     [load, bump],
   );
@@ -358,15 +386,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     bump();
   }, [bump]);
 
-  const setSyncKey = useCallback((key: string) => {
-    writeLocal(KEY_STORE, key);
-    setSyncStatus((s) => ({ ...s, configured: true, error: false, message: undefined }));
+  const setSyncKey = useCallback((key: string, remember = false) => {
+    syncKeyRef.current = key;
+    if (remember) writeLocal(KEY_STORE, key);
+    else writeLocal(KEY_STORE, null);
+    writeLocal(REMEMBER_STORE, remember ? "1" : null);
+    setSyncStatus((s) => ({ ...s, configured: true, remembered: remember, fingerprint: undefined, error: false, message: undefined }));
+    void shortFingerprint(key).then((fingerprint) => {
+      if (syncKeyRef.current === key) setSyncStatus((s) => ({ ...s, fingerprint }));
+    });
+  }, []);
+
+  const setSyncRemember = useCallback((on: boolean) => {
+    const key = syncKeyRef.current;
+    const keep = on && !!key;
+    if (keep) writeLocal(KEY_STORE, key);
+    else writeLocal(KEY_STORE, null);
+    writeLocal(REMEMBER_STORE, keep ? "1" : null);
+    setSyncStatus((s) => ({ ...s, remembered: keep }));
   }, []);
 
   const clearSyncKey = useCallback(() => {
+    syncKeyRef.current = "";
     writeLocal(KEY_STORE, null);
+    writeLocal(REMEMBER_STORE, null);
     writeLocal(AUTO_STORE, null);
-    setSyncStatus((s) => ({ ...s, configured: false, auto: false, error: false, message: undefined }));
+    setSyncStatus((s) => ({ ...s, configured: false, remembered: false, auto: false, error: false, message: undefined, fingerprint: undefined }));
   }, []);
 
   const setSyncAuto = useCallback((on: boolean) => {
@@ -375,7 +420,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const runSync = useCallback(async (): Promise<{ ok: boolean; message: string }> => {
-    const key = readLocal(KEY_STORE);
+    const key = syncKeyRef.current;
     if (!key) return { ok: false, message: "Add a sync key first." };
     if (syncing.current) return { ok: false, message: "A sync is already running." };
     syncing.current = true;
@@ -392,7 +437,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           : result.action === "merged"
             ? "Synced — changes from both sides merged and pushed."
             : "Synced — pulled the latest snapshot from your other device.";
-      setSyncStatus({ configured: true, auto: readLocal(AUTO_STORE) === "1", busy: false, lastSync: Date.now(), message: msg, error: false });
+      setSyncStatus((s) => ({ ...s, configured: true, auto: readLocal(AUTO_STORE) === "1", busy: false, lastSync: Date.now(), message: msg, error: false }));
       bump();
       return { ok: true, message: msg };
     } catch (err) {
@@ -407,7 +452,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Optional auto-sync: debounce 2.5s after a local mutation when enabled.
   useEffect(() => {
     if (!ready || mutationTick === 0) return;
-    if (readLocal(AUTO_STORE) !== "1" || !readLocal(KEY_STORE)) return;
+    if (readLocal(AUTO_STORE) !== "1" || !syncKeyRef.current) return;
     const t = window.setTimeout(() => {
       void runSync();
     }, 2500);
@@ -444,6 +489,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       syncStatus,
       setSyncKey,
       clearSyncKey,
+      setSyncRemember,
       setSyncAuto,
       runSync,
       toast,
@@ -453,7 +499,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [
       ready, loadError, profile, photos, products, steps, logs, feelings, theme, resolvedTheme, setTheme, updateProfile,
       addPhoto, removePhoto, saveProduct, removeProduct, addStep, updateStep, removeStep, addSteps, toggleStep, setFeeling,
-      replaceFromEnvelope, wipeAll, refresh, syncStatus, setSyncKey, clearSyncKey, setSyncAuto, runSync, toast, toasts, dismissToast,
+      replaceFromEnvelope, wipeAll, refresh, syncStatus, setSyncKey, clearSyncKey, setSyncRemember, setSyncAuto, runSync, toast, toasts, dismissToast,
     ],
   );
 

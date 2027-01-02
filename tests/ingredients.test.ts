@@ -93,6 +93,54 @@ describe("product analysis", () => {
     expect(a.ingredients).toHaveLength(0);
     expect(a.score).toBe(80);
     expect(a.verdict.label.length).toBeGreaterThan(0);
+    expect(a.lowConfidence).toBe(false);
+    expect(a.confidence.level).toBe("low");
+    expect(a.confidence.label).toMatch(/no ingredient list/i);
+  });
+
+  it("reports ingredient-dictionary confidence separately and meaningfully", () => {
+    const high = analyzeProduct(BASE);
+    expect(high.confidence.level).toBe("high");
+    expect(high.lowConfidence).toBe(false);
+    expect(high.confidence.knownRatio).toBe(1);
+
+    const medium = analyzeProduct(`${BASE}, Zorblax-99 Extract, Quuxium Leaf, Frobnicate Oil`);
+    expect(medium.confidence.level).toBe("medium");
+    expect(medium.lowConfidence).toBe(false);
+    expect(medium.confidence.knownRatio).toBeCloseTo(0.7, 5);
+
+    const fewKnown = analyzeProduct("Aqua, Parfum, Mystery A, Mystery B, Mystery C");
+    expect(fewKnown.confidence.level).toBe("low");
+    expect(fewKnown.lowConfidence).toBe(true);
+    expect(fewKnown.confidence.knownRatio).toBeCloseTo(0.4, 5);
+
+    const shortKnown = analyzeProduct("Aqua, Glycerin");
+    expect(shortKnown.confidence.level).toBe("low");
+    expect(shortKnown.lowConfidence).toBe(true);
+  });
+
+  it("labels warnings as contextual or general-use precautions", () => {
+    const a = analyzeProduct(`${BASE}, Parfum, Alcohol Denat., Glycolic Acid`);
+    const fragrance = a.flags.find((f) => f.key === "fragrance");
+    const alcohol = a.flags.find((f) => f.key === "drying");
+    const acid = a.flags.find((f) => f.key === "exfoliant");
+    expect(fragrance?.scope).toBe("contextual");
+    expect(alcohol?.scope).toBe("contextual");
+    expect(acid?.scope).toBe("universal");
+    expect(a.watch.every((w) => w.scope === "contextual")).toBe(true);
+    // Contextual warnings do not claim a universal "bad" verdict.
+    expect(a.watch.find((w) => w.info.inci === "Parfum")?.reason).toMatch(/reactive|sensitive|trigger/i);
+  });
+
+  it("summarises what the known ingredients are doing", () => {
+    const a = analyzeProduct(BASE);
+    const ids = a.roles.map((r) => r.id);
+    expect(ids).toContain("hydration");
+    expect(ids).toContain("barrier");
+    expect(a.roles.find((r) => r.id === "hydration")?.examples).toContain("Glycerin");
+    expect(a.roles.every((r) => r.count > 0 && r.examples.length > 0)).toBe(true);
+    const empty = analyzeProduct("Zorblax-99");
+    expect(empty.roles).toEqual([]);
   });
 });
 

@@ -33,10 +33,10 @@ import {
   Confetti,
   EmptyState,
   PeelSticker,
+  ScoreBar,
   ScoreRing,
   Skeleton,
   Stat,
-  concernText,
 } from "@/components/ui";
 import { CONCERNS, MOODS } from "@/lib/types";
 import { dayName, formatMedium, greeting, relativeDay, todayKey } from "@/lib/format";
@@ -275,38 +275,33 @@ export default function TodayPage() {
                     <div>
                       <p className="kicker">Latest check-in · {relativeDay(latest.dateKey, today)}</p>
                       <h2 className="font-display mt-1 text-[1.5rem] font-semibold leading-tight">
-                        {latest.overall >= 78 ? "Skin is skinning." : latest.overall >= 62 ? "Pretty solid day." : latest.overall >= 46 ? "A work in progress." : "A data point, not a verdict."}
+                        The camera&apos;s <span className="gradient-text">two cents.</span>
                       </h2>
-                      <p className="muted mt-1 text-[0.84rem] capitalize">
-                        {CONCERNS.slice(0, 3).map((c) => `${c.label.toLowerCase()}: ${concernText(c.key, latest.scores[c.key])}`).join(" · ")}
+                      <p className="muted mt-1 text-[0.84rem]">
+                        Six relative signals from your latest photo — light and angle move them, so read the pattern over time.
                       </p>
                     </div>
                   </div>
                   {latestDelta !== null && (
-                    <span className="chip" title="Change in overall score since your previous check-in">
+                    <span className="chip" title="Change in the overall visual estimate since your previous check-in">
                       {latestDelta > 0 ? "▲" : latestDelta < 0 ? "▼" : "•"} {latestDelta > 0 ? "+" : ""}
                       {latestDelta} vs last time
                     </span>
                   )}
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center gap-4 sm:flex-nowrap">
-                  <ScoreRing value={latest.overall} size={104} label="overall" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap gap-1.5">
-                      {CONCERNS.map((c) => {
-                        const v = latest.scores[c.key];
-                        return (
-                          <span key={c.key} className="chip" title={c.hint}>
-                            <span className="h-2 w-2 rounded-full" style={{ background: c.color }} />
-                            {c.label} <strong className="tnum">{v}</strong>
-                          </span>
-                        );
-                      })}
-                    </div>
-                    <p className="muted mt-3 text-[0.84rem] leading-relaxed">{latest.analysis.notes[0]}</p>
+                <div className="mt-4 grid grid-cols-1 items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+                  <div className="grid grid-cols-2 gap-x-5 gap-y-3">
+                    {CONCERNS.map((c) => (
+                      <ScoreBar key={c.key} label={c.label} value={latest.scores[c.key]} color={c.color} hint={c.hint} compact />
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-center gap-3 sm:flex-col sm:gap-1.5">
+                    <ScoreRing value={latest.overall} size={84} stroke={8} label="overall" />
+                    <span className="faint max-w-[7.5rem] text-center text-[0.72rem] leading-tight">Overall visual estimate — not a diagnosis</span>
                   </div>
                 </div>
+                <p className="muted mt-3 text-[0.84rem] leading-relaxed">{latest.analysis.notes[0]}</p>
 
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <Link href="/progress" className="btn btn-sm">

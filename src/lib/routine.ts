@@ -194,6 +194,17 @@ export interface RoutineNote {
   title: string;
   detail: string;
   stepIds?: string[];
+  /** Warnings are "precaution" — things to consider, not hard rules or guaranteed clashes. */
+  kind?: "precaution" | "tip" | "good";
+  /** Whether the note is about steps sharing the same shift. */
+  sameShift?: boolean;
+  /** Why this note applies right now: routine, frequency and skin context. */
+  context?: string[];
+}
+
+export interface RoutineContext {
+  /** The user has said their skin is feeling irritated or reactive right now. */
+  irritated?: boolean;
 }
 
 interface PeriodFamilies {
@@ -290,10 +301,43 @@ function applyFamilies(
   if (f.spf > 0 && !/spf|sunscreen|sun protect/.test(text)) agg.spf++;
 }
 
-export function analyzeRoutine(steps: RoutineStep[], products: Product[], profile: Profile | null): RoutineNote[] {
+function frequencyLabel(days: number[]): string {
+  const n = new Set(days).size;
+  if (n >= 7) return "every day";
+  if (n === 1) return "once a week";
+  if (n === 2) return "twice a week";
+  return `${n} days a week`;
+}
+
+function contextFor(
+  steps: RoutineStep[],
+  pname: string,
+  profile: Profile | null,
+  ctx: RoutineContext | undefined,
+): string[] {
+  const out = [`Same ${pname} routine`];
+  for (const s of steps) {
+    const seen = out.some((line) => line.startsWith(`${s.name}: `));
+    if (!seen) out.push(`${s.name}: ${frequencyLabel(s.days)}`);
+  }
+  if (profile?.skinType === "sensitive") out.push("Your profile marks your skin as sensitive");
+  if (profile?.concerns?.includes("redness")) out.push("You listed redness as a focus area");
+  if (ctx?.irritated) out.push("You marked your skin as feeling irritated right now");
+  return out;
+}
+
+export function analyzeRoutine(
+  steps: RoutineStep[],
+  products: Product[],
+  profile: Profile | null,
+  ctx?: RoutineContext,
+): RoutineNote[] {
   if (steps.length === 0) return [];
   const byId = new Map(products.map((p) => [p.id, p]));
   const notes: RoutineNote[] = [];
+  const extraCaution = ctx?.irritated
+    ? " Since your skin is feeling irritated right now, spacing these out or pausing until it settles is extra worthwhile."
+    : "";
 
   for (const period of ["AM", "PM"] as Period[]) {
     const ps = orderedSteps(steps, period);
@@ -302,67 +346,91 @@ export function analyzeRoutine(steps: RoutineStep[], products: Product[], profil
     const pname = period === "AM" ? "morning" : "evening";
 
     if (c.retinoidSteps.length > 0 && c.acidSteps.length > 0) {
+      const involved = [...c.retinoidSteps, ...c.acidSteps];
       notes.push({
         level: "warn",
+        kind: "precaution",
+        sameShift: true,
         title: `Retinoid + acids in the ${pname}`,
-        detail: `Don't stack them in the same shift. Alternate nights — e.g. retinoid on Mon/Wed/Fri and your exfoliant on Sunday — and keep SPF in your morning.`,
-        stepIds: [...c.retinoidSteps, ...c.acidSteps].map((s) => s.id),
+        detail: `A precaution, not a hard rule: using them in the same ${pname} can stack irritation for some skin. Common practice is to alternate nights — e.g. retinoid on Mon/Wed/Fri and your exfoliant on Sunday — and keep SPF in your morning. If both are already well tolerated together, that's your call.${extraCaution}`,
+        stepIds: involved.map((s) => s.id),
+        context: contextFor(c.retinoidSteps.length ? c.retinoidSteps : involved, pname, profile, ctx),
       });
     }
     if (c.retinoidSteps.length > 0 && c.bpoSteps.length > 0) {
+      const involved = [...c.retinoidSteps, ...c.bpoSteps];
       notes.push({
         level: "warn",
+        kind: "precaution",
+        sameShift: true,
         title: `Retinoid + benzoyl peroxide in the ${pname}`,
-        detail: "These two can deactivate each other and irritate skin. Use benzoyl peroxide in the morning and your retinoid at night, or alternate nights.",
-        stepIds: [...c.retinoidSteps, ...c.bpoSteps].map((s) => s.id),
+        detail: `These two can deactivate each other and irritate skin when layered in the same ${pname}. Common practice is benzoyl peroxide in the morning and your retinoid at night, or alternate nights.${extraCaution}`,
+        stepIds: involved.map((s) => s.id),
+        context: contextFor(c.retinoidSteps, pname, profile, ctx),
       });
     }
     if (c.families.aha > 0 && c.families.bha > 0) {
       notes.push({
         level: "warn",
+        kind: "precaution",
+        sameShift: true,
         title: `AHA + BHA together in the ${pname}`,
-        detail: "Two exfoliating acids at once is a lot. Use them on alternate evenings, or pick one.",
+        detail: `Two exfoliating acids in one ${pname} can be a lot for some skin. Consider alternating evenings or picking one; frequency and concentration matter.${extraCaution}`,
         stepIds: c.acidSteps.map((s) => s.id),
+        context: contextFor(c.acidSteps, pname, profile, ctx),
       });
     }
     if (c.retinoidSteps.length > 1) {
       notes.push({
         level: "warn",
+        kind: "precaution",
+        sameShift: true,
         title: `More than one retinoid in the ${pname}`,
-        detail: "Pick one retinoid per shift. Doubling up rarely speeds things up — it mostly speeds up irritation.",
+        detail: `Common practice is one retinoid per shift. Doubling up rarely speeds things up — it mostly raises the odds of irritation.${extraCaution}`,
         stepIds: c.retinoidSteps.map((s) => s.id),
+        context: contextFor(c.retinoidSteps, pname, profile, ctx),
       });
     }
     if (c.families.bpo > 0 && c.families.vitaminC > 0) {
       notes.push({
         level: "tip",
+        kind: "tip",
+        sameShift: true,
         title: `Vitamin C and benzoyl peroxide share the ${pname}`,
-        detail: "Benzoyl peroxide can oxidise vitamin C. Put vitamin C in the morning and benzoyl peroxide at night (or alternate days).",
+        detail: "Benzoyl peroxide can oxidise vitamin C. Consider vitamin C in the morning and benzoyl peroxide at night (or alternate days).",
         stepIds: [...c.vitCSteps, ...c.bpoSteps].map((s) => s.id),
+        context: contextFor([...c.vitCSteps, ...c.bpoSteps], pname, profile, ctx),
       });
     }
     if (c.families.vitaminC > 0 && c.families.copper > 0) {
       notes.push({
         level: "tip",
+        kind: "tip",
+        sameShift: true,
         title: `Vitamin C + copper peptides in the ${pname}`,
-        detail: "They work better on different shifts: vitamin C in the morning, copper peptides in the evening.",
+        detail: "Many people use these on different shifts: vitamin C in the morning, copper peptides in the evening.",
         stepIds: [...c.vitCSteps, ...c.copperSteps].map((s) => s.id),
+        context: contextFor([...c.vitCSteps, ...c.copperSteps], pname, profile, ctx),
       });
     }
     if (period === "AM" && c.retinoidSteps.length > 0) {
       notes.push({
         level: "warn",
+        kind: "precaution",
         title: "A retinoid is on the morning shift",
-        detail: "Retinoids usually work best (and irritate least) at night. Move it to PM and wear SPF in the morning.",
+        detail: `Retinoids are usually used at night because morning sun and irritation can be more noticeable. Consider moving it to PM and wearing SPF in the morning; if your skin tolerates it in the morning, that's your call.${extraCaution}`,
         stepIds: c.retinoidSteps.map((s) => s.id),
+        context: contextFor(c.retinoidSteps, pname, profile, ctx),
       });
     }
     if (period === "AM" && c.families.exfoliants > 0 && c.families.spf === 0) {
       notes.push({
         level: "tip",
+        kind: "tip",
         title: "Acids in the morning, no SPF in sight",
-        detail: "Exfoliating acids make sun sensitivity worse. Either add an SPF step to your morning or move the acid to your evening routine.",
+        detail: "Exfoliating acids can make skin more sun-sensitive. Consider adding an SPF step to your morning or moving the acid to your evening routine.",
         stepIds: c.exfoliantSteps.map((s) => s.id),
+        context: contextFor(c.exfoliantSteps, pname, profile, ctx),
       });
     }
     if (c.families.exfoliants > 0 && period === "PM" && c.families.spf === 0) {
@@ -370,8 +438,9 @@ export function analyzeRoutine(steps: RoutineStep[], products: Product[], profil
       if (am.families.spf === 0) {
         notes.push({
           level: "tip",
+          kind: "tip",
           title: "SPF-shaped hole in your morning",
-          detail: "You're using exfoliating acids or a retinoid. Daily SPF is what protects the progress you're working for.",
+          detail: "You're using exfoliating acids or a retinoid. Daily SPF is commonly recommended to protect skin while you use them.",
         });
       }
     }
@@ -380,9 +449,11 @@ export function analyzeRoutine(steps: RoutineStep[], products: Product[], profil
       if (hasDailyRetinoid) {
         notes.push({
           level: "tip",
+          kind: "tip",
           title: "Retinoid every night? Brave.",
-          detail: "If you're new to it, 2–3 nights a week for the first month is plenty. Moisturiser after, SPF every morning, and skip it while pregnant or breastfeeding.",
+          detail: "If you're new to it, 2–3 nights a week for the first month is a common starting pace. Moisturiser after, SPF every morning, and skip it while pregnant or breastfeeding.",
           stepIds: c.retinoidSteps.map((s) => s.id),
+          context: contextFor(c.retinoidSteps, pname, profile, ctx),
         });
       }
     }
@@ -393,17 +464,17 @@ export function analyzeRoutine(steps: RoutineStep[], products: Product[], profil
   const hasCleanser = steps.some((s) => s.category === "cleanse");
   const hasSpf = steps.some((s) => s.category === "spf");
   if (!hasMoisturizer) {
-    notes.push({ level: "tip", title: "Moisturiser-shaped hole", detail: "A moisturiser is the one step almost every skin type benefits from — especially if you're using actives." });
+    notes.push({ level: "tip", kind: "tip", title: "Moisturiser-shaped hole", detail: "A moisturiser is a step most skin types benefit from — especially alongside actives." });
   }
   if (!hasCleanser) {
-    notes.push({ level: "tip", title: "No cleanser yet", detail: "A gentle cleanser at night (and a splash of water in the morning is fine) keeps the rest working properly." });
+    notes.push({ level: "tip", kind: "tip", title: "No cleanser yet", detail: "A gentle cleanser at night (and a splash of water in the morning is fine) keeps the rest working properly." });
   }
   if (!hasSpf) {
-    notes.push({ level: "tip", title: "No SPF yet", detail: "SPF is the single best anti-aging, anti-dark-spot step you can add. Your future face will thank you." });
+    notes.push({ level: "tip", kind: "tip", title: "No SPF yet", detail: "Daily SPF is a common recommendation for protecting skin and dark spots. Your future face will thank you." });
   }
   const hasWarning = notes.some((n) => n.level === "warn");
   if (!hasWarning) {
-    notes.unshift({ level: "good", title: "No clashes spotted", detail: "Your actives are playing nicely. Your barrier sends thanks." });
+    notes.unshift({ level: "good", kind: "good", title: "No clashes spotted", detail: "No precautions flagged in your current setup. That's a good sign — your skin still has the final vote." });
   }
   // Stable dedupe by title
   const seen = new Set<string>();

@@ -202,6 +202,41 @@ describe("clash analysis", () => {
   it("returns no notes for an empty routine", () => {
     expect(analyzeRoutine([], [], profile)).toEqual([]);
   });
+
+  it("frames warnings as precautions with frequency and sensitivity context", () => {
+    const steps = [
+      step({ id: "ret", name: "Retinol serum", period: "PM", category: "treat", days: [1, 3, 5] }),
+      step({ id: "acid", name: "Glycolic toner", period: "PM", category: "tone", days: [0, 2, 4] }),
+    ];
+    const sensitive: Profile = { ...profile, skinType: "sensitive", concerns: ["redness"] };
+    const notes = analyzeRoutine(steps, [], sensitive);
+    const clash = notes.find((n) => /retinoid.*acid/i.test(n.title));
+    expect(clash?.kind).toBe("precaution");
+    expect(clash?.sameShift).toBe(true);
+    expect(clash?.detail).toMatch(/precaution/i);
+    expect(clash?.detail).toMatch(/not a hard rule/i);
+    expect(clash?.context).toEqual(
+      expect.arrayContaining([
+        "Same evening routine",
+        "Retinol serum: 3 days a week",
+        "Your profile marks your skin as sensitive",
+        "You listed redness as a focus area",
+      ]),
+    );
+  });
+
+  it("adds user-irritation context only when the user says their skin is irritated", () => {
+    const steps = [
+      step({ id: "ret", name: "Retinol", period: "PM", category: "treat" }),
+      step({ id: "bha", name: "BHA toner", period: "PM", category: "tone" }),
+    ];
+    const calm = analyzeRoutine(steps, [], profile);
+    const irritated = analyzeRoutine(steps, [], profile, { irritated: true });
+    expect(calm.find((n) => n.level === "warn")?.detail).not.toMatch(/feeling irritated/i);
+    const note = irritated.find((n) => n.level === "warn");
+    expect(note?.detail).toMatch(/feeling irritated right now/i);
+    expect(note?.context).toContain("You marked your skin as feeling irritated right now");
+  });
 });
 
 describe("templates and calendar export", () => {
