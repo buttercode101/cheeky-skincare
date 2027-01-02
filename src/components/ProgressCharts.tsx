@@ -118,10 +118,10 @@ export function BeforeAfter({ photos }: { photos: PhotoEntry[] }) {
 
         {/* Labels */}
         <div className="pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-1 text-[0.72rem] font-bold text-white shadow-lg" style={{ background: "rgba(10,10,12,0.6)", backdropFilter: "blur(8px)" }}>
-          Before · {formatShort(before.dateKey)}
+          Before<span className="hidden min-[400px]:inline"> · {formatShort(before.dateKey)}</span>
         </div>
         <div className="pointer-events-none absolute right-3 top-3 rounded-full px-2.5 py-1 text-[0.72rem] font-bold text-white shadow-lg" style={{ background: "rgba(10,10,12,0.6)", backdropFilter: "blur(8px)" }}>
-          After · {formatShort(after.dateKey)}
+          After<span className="hidden min-[400px]:inline"> · {formatShort(after.dateKey)}</span>
         </div>
         <div className="pointer-events-none absolute bottom-3 left-3 flex gap-1.5">
           <span className="rounded-full px-2.5 py-1 text-[0.72rem] font-bold text-white" style={{ background: "rgba(10,10,12,0.6)" }}>Overall {before.overall}</span>
@@ -158,18 +158,18 @@ export function BeforeAfter({ photos }: { photos: PhotoEntry[] }) {
 
       <div className="mt-3 grid grid-cols-2 gap-2">
         <label className="sr-only" htmlFor="compare-before">Before photo</label>
-        <select id="compare-before" className="select !min-h-[42px] !py-2 text-[0.84rem]" value={before.id} onChange={(e) => setBeforeId(e.target.value)}>
+        <select id="compare-before" className="select !min-h-[44px] !py-2 text-[0.84rem]" value={before.id} onChange={(e) => setBeforeId(e.target.value)}>
           {asc.map((p) => (
             <option key={p.id} value={p.id}>
-              Before · {formatShort(p.dateKey)} · {p.overall}
+              {formatShort(p.dateKey)} · {p.overall}
             </option>
           ))}
         </select>
         <label className="sr-only" htmlFor="compare-after">After photo</label>
-        <select id="compare-after" className="select !min-h-[42px] !py-2 text-[0.84rem]" value={after.id} onChange={(e) => setAfterId(e.target.value)}>
+        <select id="compare-after" className="select !min-h-[44px] !py-2 text-[0.84rem]" value={after.id} onChange={(e) => setAfterId(e.target.value)}>
           {asc.map((p) => (
             <option key={p.id} value={p.id}>
-              After · {formatShort(p.dateKey)} · {p.overall}
+              {formatShort(p.dateKey)} · {p.overall}
             </option>
           ))}
         </select>

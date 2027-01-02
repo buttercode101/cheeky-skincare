@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Annoyed,
@@ -34,14 +34,13 @@ import {
   EmptyState,
   PeelSticker,
   ScoreRing,
-  SectionTitle,
   Skeleton,
   Stat,
   concernText,
 } from "@/components/ui";
-import { CONCERNS, MOODS, type ConcernKey } from "@/lib/types";
-import { dayName, formatMedium, greeting, relativeDay, todayKey, shiftKey } from "@/lib/format";
-import { adherenceWindow, computeStreak, orderedSteps, stepsForDate } from "@/lib/routine";
+import { CONCERNS, MOODS } from "@/lib/types";
+import { dayName, formatMedium, greeting, relativeDay, todayKey } from "@/lib/format";
+import { adherenceWindow, computeStreak, stepsForDate } from "@/lib/routine";
 import { analyzeProduct } from "@/lib/ingredients";
 
 const MOOD_ICONS = { 1: Frown, 2: Annoyed, 3: Meh, 4: Smile, 5: Sparkles } as const;
@@ -102,7 +101,6 @@ export default function TodayPage() {
   const consistency = monthSched ? Math.round((monthDone / monthSched) * 100) : 0;
 
   const feelingToday = feelings[today];
-  const recentPhotoDays = useMemo(() => new Set(photos.map((p) => p.dateKey)), [photos]);
 
   const shelfSpotlight = useMemo(() => {
     if (products.length === 0) return null;
@@ -451,7 +449,7 @@ export default function TodayPage() {
                                     </span>
                                     {s.name}
                                   </div>
-                                  {s.notes && <div className="muted truncate text-[0.72rem]">{s.notes}</div>}
+                                  {s.notes && <div className="muted line-clamp-2 text-[0.72rem] leading-snug">{s.notes}</div>}
                                 </div>
                               </div>
                             );
@@ -506,7 +504,6 @@ export default function TodayPage() {
             <div className="mt-4 flex items-end justify-between gap-1.5">
               {week.map((d) => {
                 const isToday = d.dateKey === today;
-                const dim = d.rest;
                 return (
                   <div key={d.dateKey} className="flex flex-1 flex-col items-center gap-1.5">
                     <div
@@ -580,8 +577,8 @@ export default function TodayPage() {
             </div>
             <div className="mt-3 flex gap-2">
               <input
-                className="input !min-h-[42px] !py-2 text-[0.84rem]"
-                placeholder={feelingToday ? "Add a note (e.g. tingly after serum)" : "Add a note — pick a mood first"}
+                className="input !min-h-[44px] !py-2 text-[0.84rem]"
+                placeholder={feelingToday ? "Add a note…" : "Pick a mood"}
                 value={noteDraft}
                 maxLength={140}
                 onChange={(e) => setNoteDraft(e.target.value)}

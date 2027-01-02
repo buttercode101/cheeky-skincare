@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Check,
@@ -137,6 +137,7 @@ export function Sheet({
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
+  const openRef = useRef(false);
   const timerRef = useRef<number | null>(null);
   const onCloseRef = useRef(onClose);
   useEffect(() => {
@@ -145,6 +146,37 @@ export function Sheet({
   const titleId = useId();
   const descId = useId();
   useEffect(() => setMounted(true), []);
+
+  // Put focus back on the trigger. Skips if another dialog owns focus or the
+  // user has already moved on to a different control.
+  const restoreFocus = useCallback(() => {
+    const target = restoreRef.current;
+    restoreRef.current = null;
+    if (!target || !target.isConnected) return;
+    const active = document.activeElement as HTMLElement | null;
+    const activePanel = active?.closest?.(".sheet-panel") || null;
+    if (activePanel && activePanel !== panelRef.current) return;
+    const stillInSheet =
+      !active ||
+      active === document.body ||
+      active === document.documentElement ||
+      active === panelRef.current ||
+      !!active.closest?.(".sheet-panel");
+    if (!stillInSheet) return;
+    target.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+
+  // If a parent unmounts the Sheet mid-close or while open, still restore focus.
+  useEffect(
+    () => () => {
+      if (openRef.current) restoreFocus();
+    },
+    [restoreFocus],
+  );
 
   // Keep mounted briefly after closing so the exit animation can finish.
   useEffect(() => {
@@ -166,14 +198,7 @@ export function Sheet({
       timerRef.current = null;
       setClosing(false);
       setSkipAnim(false);
-      const target = restoreRef.current;
-      restoreRef.current = null;
-      // Only restore focus if another dialog hasn't taken over in the meantime.
-      const active = document.activeElement;
-      const anotherDialogOpen = !!(active && active.closest?.(".sheet-panel"));
-      if (target && target.isConnected && !anotherDialogOpen) {
-        target.focus({ preventScroll: true });
-      }
+      restoreFocus();
     }, 240);
     return () => {
       if (timerRef.current) {
@@ -181,7 +206,7 @@ export function Sheet({
         timerRef.current = null;
       }
     };
-  }, [open]);
+  }, [open, restoreFocus]);
 
   // Scroll lock, initial focus, focus trap, Escape.
   useEffect(() => {

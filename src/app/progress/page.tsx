@@ -32,14 +32,13 @@ import {
   InlineError,
   Notice,
   ScoreBar,
-  ScoreRing,
   SectionTitle,
   Sheet,
   Skeleton,
   Stat,
 } from "@/components/ui";
 import { CONCERNS, type PhotoEntry, type SyncEnvelope } from "@/lib/types";
-import { formatShort, relativeDay, shiftKey, todayKey } from "@/lib/format";
+import { formatShort, relativeDay, todayKey } from "@/lib/format";
 import { adherenceWindow, computeStreak } from "@/lib/routine";
 import { buildBackup, buildCsv, buildPdf, downloadBlob, downloadText, trendSummary, validateEnvelope, type ReportInput } from "@/lib/export";
 import { exportAll } from "@/lib/db";

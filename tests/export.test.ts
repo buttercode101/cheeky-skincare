@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildBackup, buildCsv, trendSummary, validateEnvelope, type ReportInput } from "@/lib/export";
-import type { FeelingLog, PhotoEntry, Product, Profile, RoutineLog, RoutineStep, SyncEnvelope } from "@/lib/types";
+import type { FeelingLog, PhotoEntry, Product, Profile, RoutineLog, RoutineStep } from "@/lib/types";
 
 const profile: Profile = { name: "Sam", skinType: "dry", concerns: ["redness"], createdAt: 10, updatedAt: 20 };
 

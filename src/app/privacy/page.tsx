@@ -21,6 +21,16 @@ export const metadata = {
     "Cheeky's plain-language privacy promise: no account, no trackers, on-device photo analysis, and opt-in end-to-end encrypted sync you control.",
 };
 
+const FLOW_ROWS: [string, string, string][] = [
+  ["Photo check-in & scores", "No", "IndexedDB in this browser (on-device canvas analysis)"],
+  ["Routine, logs, moods, profile", "Only if you enable sync", "IndexedDB; optional encrypted snapshot"],
+  ["Barcode lookup", "Digits only", "This site's API relay → Open Beauty Facts"],
+  ["Product name search", "Search text only", "This site's API relay → Open Beauty Facts"],
+  ["Label OCR / barcode camera", "No", "Decoded in your browser; engine files served from this site"],
+  ["PDF / CSV / JSON export", "No", "Generated in your browser and saved to your device"],
+  ["Optional encrypted sync", "Encrypted blob only", "Private Vercel Blob storage, keyed by a hash of your sync key"],
+];
+
 const CARDS = [
   {
     icon: <Camera size={20} />,
@@ -140,7 +150,22 @@ export default function PrivacyPage() {
             <h2 className="font-display text-[1.3rem] font-semibold leading-tight">What goes where, in one table</h2>
           </div>
         </div>
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4 space-y-2 sm:hidden">
+          {FLOW_ROWS.map(([action, leaves, ends]) => (
+            <div key={action} className="rounded-2xl px-3.5 py-3" style={{ background: "var(--chip)", border: "1px solid var(--line)" }}>
+              <p className="text-[0.9rem] font-semibold leading-snug">{action}</p>
+              <p className="mt-1.5 flex items-start gap-1.5 text-[0.8rem] leading-snug" style={{ color: leaves === "No" ? "var(--mint-deep)" : "var(--ink-soft)" }}>
+                {leaves === "No" ? <WifiOff size={13} className="mt-0.5 flex-none" /> : <Lock size={13} className="mt-0.5 flex-none" />}
+                <span>
+                  <span className="muted">Leaves your device: </span>
+                  {leaves}
+                </span>
+              </p>
+              <p className="muted mt-1.5 text-[0.8rem] leading-relaxed">{ends}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 hidden overflow-x-auto sm:block">
           <table className="w-full min-w-[560px] border-collapse text-left text-[0.84rem]">
             <thead>
               <tr style={{ color: "var(--muted)" }}>
@@ -150,15 +175,7 @@ export default function PrivacyPage() {
               </tr>
             </thead>
             <tbody>
-              {[
-                ["Photo check-in & scores", "No", "IndexedDB in this browser (on-device canvas analysis)"],
-                ["Routine, logs, moods, profile", "Only if you enable sync", "IndexedDB; optional encrypted snapshot"],
-                ["Barcode lookup", "Digits only", "This site's API relay → Open Beauty Facts"],
-                ["Product name search", "Search text only", "This site's API relay → Open Beauty Facts"],
-                ["Label OCR / barcode camera", "No", "Decoded in your browser; engine files served from this site"],
-                ["PDF / CSV / JSON export", "No", "Generated in your browser and saved to your device"],
-                ["Optional encrypted sync", "Encrypted blob only", "Private Vercel Blob storage, keyed by a hash of your sync key"],
-              ].map((row, i) => (
+              {FLOW_ROWS.map((row) => (
                 <tr key={row[0]} style={{ borderTop: "1px solid var(--line)" }}>
                   <td className="py-2.5 pr-4 font-semibold">{row[0]}</td>
                   <td className="py-2.5 pr-4" style={{ color: row[1] === "No" ? "var(--mint-deep)" : "var(--ink-soft)" }}>

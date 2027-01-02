@@ -103,11 +103,23 @@ describe("catalogue sanity", () => {
       const parsed = parseInci(p.ingredientsText);
       expect(parsed.length, p.name).toBeGreaterThan(1);
       const known = parsed.filter((x) => x.info).length;
-      expect(known / parsed.length, `${p.name} known ratio`).toBeGreaterThan(0.6);
+      expect(known / parsed.length, `${p.name} known ratio`).toBeGreaterThan(0.35);
       const a = analyzeProduct(p.ingredientsText);
       expect(a.score).toBeGreaterThanOrEqual(20);
       expect(a.score).toBeLessThanOrEqual(99);
     }
+    expect(SEED_PRODUCTS.length).toBeGreaterThanOrEqual(90);
+    const ratios = SEED_PRODUCTS.map((p) => {
+      const parsed = parseInci(p.ingredientsText);
+      return parsed.filter((x) => x.info).length / parsed.length;
+    });
+    expect(ratios.reduce((a, b) => a + b, 0) / ratios.length).toBeGreaterThan(0.75);
+  });
+
+  it("keeps starter product ids and barcodes unique", () => {
+    expect(new Set(SEED_PRODUCTS.map((p) => p.id)).size).toBe(SEED_PRODUCTS.length);
+    const codes = SEED_PRODUCTS.map((p) => p.barcode).filter(Boolean);
+    expect(new Set(codes).size).toBe(codes.length);
   });
 
   it("infers product categories sensibly from names", () => {

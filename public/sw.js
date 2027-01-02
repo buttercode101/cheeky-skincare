@@ -1,5 +1,5 @@
 /* Cheeky service worker — offline shell, never touches API/sync traffic. */
-const VERSION = "cheeky-v2";
+const VERSION = "cheeky-v3";
 const PRECACHE = [
   "/",
   "/offline.html",
@@ -58,8 +58,10 @@ self.addEventListener("fetch", (event) => {
       (async () => {
         try {
           const fresh = await fetch(req);
-          const cache = await caches.open(VERSION);
-          cache.put("/", fresh.clone()).catch(() => undefined);
+          if (fresh && fresh.ok) {
+            const cache = await caches.open(VERSION);
+            cache.put(url.pathname, fresh.clone()).catch(() => undefined);
+          }
           return fresh;
         } catch {
           const cache = await caches.open(VERSION);

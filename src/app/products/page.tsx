@@ -29,9 +29,10 @@ import {
 import type { Product } from "@/lib/types";
 
 export default function ProductsPage() {
-  const { ready, products, profile, toast } = useApp();
+  const { ready, products, profile } = useApp();
   const [query, setQuery] = useState("");
   const [remote, setRemote] = useState<CatalogCandidate[]>([]);
+  const [showAllResults, setShowAllResults] = useState(false);
   const [remoteLoading, setRemoteLoading] = useState(false);
   const [remoteError, setRemoteError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Product | null>(null);
@@ -77,6 +78,20 @@ export default function ProductsPage() {
   }, [localResults, remote]);
 
   const looksLikeInci = q.length > 30 && q.split(",").length >= 4;
+
+  useEffect(() => {
+    setShowAllResults(false);
+  }, [q]);
+
+  const concernKey = (profile.concerns || []).join(",");
+  const visibleResults = useMemo(() => {
+    const list = showAllResults ? mergedResults : mergedResults.slice(0, 10);
+    return list.map((c) => ({
+      c,
+      analysis: analyzeProduct(c.ingredientsText, { skinType: profile.skinType, concerns: profile.concerns }),
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mergedResults, showAllResults, profile.skinType, concernKey]);
 
   const openCandidate = (c: CatalogCandidate) => {
     setSelected(candidateToProduct(c, c.source === "seed" ? "catalog" : "lookup"));
@@ -155,7 +170,7 @@ export default function ProductsPage() {
           <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" style={{ color: "var(--faint)" }} />
           <input
             className="input !min-h-[52px] !rounded-2xl !pl-11 !pr-11 text-[0.98rem]"
-            placeholder="Search e.g. CeraVe cleanser, The Ordinary, sunscreen…"
+            placeholder="Search products"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search products"
@@ -232,8 +247,7 @@ export default function ProductsPage() {
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {mergedResults.slice(0, 10).map((c) => {
-                      const a = analyzeProduct(c.ingredientsText, { skinType: profile.skinType, concerns: profile.concerns });
+                    {visibleResults.map(({ c, analysis: a }) => {
                       return (
                         <button
                           key={`${c.code}-${c.name}`}
@@ -254,6 +268,13 @@ export default function ProductsPage() {
                         </button>
                       );
                     })}
+                  </div>
+                )}
+                {mergedResults.length > 10 && (
+                  <div className="mt-3 flex justify-center">
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowAllResults((v) => !v)}>
+                      {showAllResults ? "Show fewer results" : `Show all ${mergedResults.length} results`}
+                    </button>
                   </div>
                 )}
                 {remoteError && !remoteLoading && (
@@ -315,7 +336,7 @@ export default function ProductsPage() {
                     {p.imageUrl ? (
                       <img src={p.imageUrl} alt="" className="h-14 w-14 flex-none rounded-2xl border object-cover" style={{ borderColor: "var(--glass-border)", background: "var(--chip)" }} loading="lazy" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")} />
                     ) : (
-                      <span className="grid h-14 w-14 flex-none place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
+                      <span className="hidden h-14 w-14 flex-none place-items-center rounded-2xl sm:grid" style={{ background: "var(--chip)" }}>
                         <FlaskConical size={22} style={{ color: "var(--muted)" }} />
                       </span>
                     )}

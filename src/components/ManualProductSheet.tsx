@@ -170,11 +170,11 @@ export default function ManualProductSheet({
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <span className="faint text-[0.72rem]">Saved only when you tap “Save to shelf” next.</span>
-          <div className="flex gap-2">
-            <button type="button" className="btn btn-ghost" onClick={onClose}>
+          <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
+            <button type="button" className="btn btn-ghost w-full sm:w-auto" onClick={onClose}>
               Cancel
             </button>
-            <button type="button" className="btn btn-primary" onClick={submit}>
+            <button type="button" className="btn btn-primary w-full sm:w-auto" onClick={submit}>
               <Sparkles size={16} /> Analyse ingredients
             </button>
           </div>

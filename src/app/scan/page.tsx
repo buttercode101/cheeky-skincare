@@ -15,7 +15,6 @@ import {
   Sparkles,
   Sun,
   Trash2,
-  Upload,
   WandSparkles,
 } from "lucide-react";
 import { useApp, makeId } from "@/components/AppProvider";

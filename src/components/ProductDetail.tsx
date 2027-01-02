@@ -127,32 +127,35 @@ export default function ProductDetail({
     >
       <div className="space-y-4">
         {/* Verdict */}
-        <div className="glass-tint flex items-center gap-4 p-4">
-          {product.imageUrl ? (
-            <img
-              src={product.imageUrl}
-              alt=""
-              className="h-20 w-20 flex-none rounded-2xl border object-cover"
-              style={{ borderColor: "var(--glass-border)", background: "var(--chip)" }}
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = "none";
-              }}
-            />
-          ) : (
-            <div className="grid h-20 w-20 flex-none place-items-center rounded-2xl" style={{ background: "var(--chip)" }}>
-              <FlaskConical size={28} style={{ color: "var(--muted)" }} />
+        <div className="glass-tint p-4">
+          <div className="flex items-center gap-4">
+            {product.imageUrl ? (
+              <img
+                src={product.imageUrl}
+                alt=""
+                className="hidden h-20 w-20 flex-none rounded-2xl border object-cover sm:block"
+                style={{ borderColor: "var(--glass-border)", background: "var(--chip)" }}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).style.display = "none";
+                }}
+              />
+            ) : (
+              <div className="hidden h-20 w-20 flex-none place-items-center rounded-2xl sm:grid" style={{ background: "var(--chip)" }}>
+                <FlaskConical size={28} style={{ color: "var(--muted)" }} />
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <TonePill tone={analysis.verdict.tone}>
+                  {analysis.verdict.label}
+                </TonePill>
+                <span className="chip">{sourceLabel(product.source)}</span>
+              </div>
+              <p className="muted mt-2 hidden text-[0.84rem] leading-snug sm:block">{analysis.verdict.blurb}</p>
             </div>
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <TonePill tone={analysis.verdict.tone}>
-                {analysis.verdict.label}
-              </TonePill>
-              <span className="chip">{sourceLabel(product.source)}</span>
-            </div>
-            <p className="muted mt-2 text-[0.84rem] leading-snug">{analysis.verdict.blurb}</p>
+            <ScoreRing value={analysis.score} size={76} stroke={7} label="match" color={vColor} />
           </div>
-          <ScoreRing value={analysis.score} size={76} stroke={7} label="match" color={vColor} />
+          <p className="muted mt-3 text-[0.84rem] leading-snug sm:hidden">{analysis.verdict.blurb}</p>
         </div>
 
         {analysis.lowConfidence && (

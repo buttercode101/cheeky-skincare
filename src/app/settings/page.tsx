@@ -48,7 +48,6 @@ export default function SettingsPage() {
     feelings,
     theme,
     setTheme,
-    updateProfile,
     wipeAll,
     refresh,
     syncStatus,
@@ -376,7 +375,7 @@ export default function SettingsPage() {
                         type={showKey ? "text" : "password"}
                         autoComplete="new-password"
                         spellCheck={false}
-                        placeholder="e.g. velvet-orbit-cactus-42 (make it long)"
+                        placeholder="e.g. velvet-orbit-42"
                         value={keyInput}
                         onChange={(e) => {
                           setKeyInput(e.target.value);

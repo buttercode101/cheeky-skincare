@@ -75,7 +75,7 @@ export default function ProfileSheet({
             <input
               id="profile-name"
               className="input pl-10"
-              placeholder="First name or a nickname (optional)"
+              placeholder="Name or nickname"
               value={name}
               maxLength={40}
               autoComplete="off"

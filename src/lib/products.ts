@@ -26,15 +26,66 @@ export function seedCandidates(): CatalogCandidate[] {
   }));
 }
 
+/** Lowercase, strip diacritics and normalise curly apostrophes for forgiving search. */
+function foldText(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u2018\u2019]/g, "'");
+}
+
+/** Phrases that should also match their INCI-equivalent names. */
+const PHRASE_GROUPS: { pattern: RegExp; variants: string[] }[] = [
+  { pattern: /\bvitamin\s+c\b/g, variants: ["vitamin c", "ascorbic", "ascorbyl", "ascorbate"] },
+];
+
+/** Everyday words → the ingredient or category names actually printed on labels. */
+const TOKEN_VARIANTS: Record<string, string[]> = {
+  bha: ["bha", "salicylic"],
+  aha: ["aha", "glycolic", "lactic", "mandelic"],
+  moisturiser: ["moisturizer"],
+  moisturisers: ["moisturizer"],
+  moisturising: ["moisturizing"],
+  sunblock: ["sunscreen"],
+  sunscreens: ["sunscreen"],
+  hyaluronic: ["hyaluronic", "hyaluronate"],
+  retinoid: ["retinoid", "retinol", "retinal"],
+};
+
+const STOPWORDS = new Set(["the", "and", "to", "of", "for", "in", "on", "with", "a", "an", "or", "by"]);
+
 export function searchSeedCatalog(query: string): CatalogCandidate[] {
-  const q = query.trim().toLowerCase();
+  const q = foldText(query.trim());
   const all = seedCandidates();
   if (!q) return all;
-  const tokens = q.split(/\s+/).filter(Boolean);
+  let work = q;
+  const groups: string[][] = [];
+  for (const phrase of PHRASE_GROUPS) {
+    phrase.pattern.lastIndex = 0;
+    if (phrase.pattern.test(work)) {
+      groups.push(phrase.variants);
+      work = work.replace(phrase.pattern, " ");
+    }
+  }
+  const rawTokens = work.split(/[^a-z0-9']+/).filter((t) => t.length >= 2);
+  const meaningful = rawTokens.filter((t) => !STOPWORDS.has(t));
+  const tokens = meaningful.length ? meaningful : rawTokens;
+  for (const t of tokens) {
+    const variants = TOKEN_VARIANTS[t] || [t];
+    groups.push(Array.from(new Set(variants)));
+  }
+  if (!groups.length) return [];
   return all
     .map((c) => {
-      const hay = `${c.brand} ${c.name} ${c.category}`.toLowerCase();
-      const score = tokens.reduce((s, t) => s + (hay.includes(t) ? 1 : 0), 0);
+      const field = foldText(`${c.brand} ${c.name} ${c.category}`);
+      const inci = foldText(c.ingredientsText);
+      let score = 0;
+      for (const variants of groups) {
+        if (variants.some((v) => field.includes(v))) score += 1;
+        else if (variants.some((v) => inci.includes(v))) score += 0.45;
+        else return { c, score: 0 };
+      }
       return { c, score };
     })
     .filter((x) => x.score > 0)

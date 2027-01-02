@@ -536,7 +536,7 @@ export default function ProductScanPage() {
                       className="input !pl-10 tnum"
                       inputMode="numeric"
                       autoComplete="off"
-                      placeholder="Barcode digits (e.g. 3606000537750)"
+                      placeholder="e.g. 3606000537750"
                       aria-label="Barcode number"
                       value={barcodeInput}
                       maxLength={14}

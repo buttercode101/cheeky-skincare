@@ -37,9 +37,7 @@ import {
 } from "@/components/ui";
 import {
   ROUTINE_TEMPLATES,
-  SCHEDULE_PRESETS,
   STEP_META,
-  STEP_ORDER,
   analyzeRoutine,
   buildIcs,
   computeStreak,
@@ -64,7 +62,7 @@ function TemplateGlyph({ id, size = 20 }: { id: string; size?: number }) {
 }
 
 export default function RoutinePage() {
-  const { ready, profile, products, steps, logs, addSteps, addStep, toggleStep, toast } = useApp();
+  const { ready, profile, products, steps, logs, addSteps, toggleStep, toast } = useApp();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing] = useState<RoutineStep | null>(null);
   const [defaultPeriod, setDefaultPeriod] = useState<Period>("AM");
@@ -571,7 +569,7 @@ export default function RoutinePage() {
                                 )}
                                 {linked && <span className="truncate">· {linked.brand} {linked.name}</span>}
                               </span>
-                              {s.notes && <span className="faint mt-1 block truncate text-[0.78rem]">{s.notes}</span>}
+                              {s.notes && <span className="faint mt-1 block line-clamp-2 text-[0.78rem] leading-snug">{s.notes}</span>}
                             </span>
                             <ChevronRight size={17} className="flex-none" style={{ color: "var(--faint)" }} />
                           </button>

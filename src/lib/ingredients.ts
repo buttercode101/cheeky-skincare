@@ -55,7 +55,7 @@ export interface IngredientInfo {
 export const INGREDIENTS: IngredientInfo[] = [
   { id: "water", inci: "Aqua", aka: ["water", "eau", "aqua/water/eau", "aqua (water)"], fn: "Solvent", rating: "neutral", blurb: "The base of almost everything. Hydrates while it carries the other ingredients.", tags: [] },
   { id: "glycerin", inci: "Glycerin", aka: ["glycerine", "glycerol"], fn: "Humectant", rating: "good", blurb: "A dependable moisture magnet. Pulls water into the skin and feels light doing it.", tags: ["humectant", "barrier"] },
-  { id: "hyaluronic", inci: "Sodium Hyaluronate", match: ["sodium hyaluronate", "hyaluronic acid", "hydrolyzed hyaluronic", "sodium hyaluronate crosspolymer", "hydrolyzed sodium hyaluronate"], fn: "Humectant", rating: "good", blurb: "Hyaluronic acid in a skin-friendly form. Holds water on the surface for a plumped-up finish.", tags: ["humectant"] },
+  { id: "hyaluronic", inci: "Sodium Hyaluronate", match: ["sodium hyaluronate", "hyaluronic acid", "hydrolyzed hyaluronic", "sodium hyaluronate crosspolymer", "hydrolyzed sodium hyaluronate", "sodium acetylated hyaluronate"], fn: "Humectant", rating: "good", blurb: "Hyaluronic acid in a skin-friendly form. Holds water on the surface for a plumped-up finish.", tags: ["humectant"] },
   { id: "niacinamide", inci: "Niacinamide", aka: ["nicotinamide", "vitamin b3"], fn: "Brightening · barrier support", rating: "good", blurb: "Vitamin B3. Multi-tasker: helps with redness, oiliness, tone and a healthier barrier. Usually well tolerated at 2–5%.", tags: ["brightening", "barrier", "niacinamide", "soothing"] },
   { id: "panthenol", inci: "Panthenol", aka: ["panthenyl triacetate", "provitamin b5", "dexpanthenol"], fn: "Soothing humectant", rating: "good", blurb: "Provitamin B5. Calms, hydrates and helps skin repair itself.", tags: ["soothing", "humectant", "barrier"] },
   { id: "allantoin", inci: "Allantoin", fn: "Soother", rating: "good", blurb: "A quiet little soother that helps skin feel calmer and softer.", tags: ["soothing"] },
@@ -66,7 +66,7 @@ export const INGREDIENTS: IngredientInfo[] = [
   { id: "cholesterol", inci: "Cholesterol", fn: "Barrier lipid", rating: "good", blurb: "One of the three lipids your barrier is built from; pairs well with ceramides and fatty acids.", tags: ["barrier"] },
   { id: "shea", inci: "Butyrospermum Parkii Butter", aka: ["shea butter"], match: ["butyrospermum parkii", "shea butter"], fn: "Rich emollient", rating: "good", blurb: "Shea butter. Rich and cosy; lovely for dry patches, can feel heavy on oily days.", tags: ["emollient", "oil"], note: "Rich — some acne-prone skin prefers lighter textures." },
   { id: "petrolatum", inci: "Petrolatum", aka: ["petroleum jelly", "mineral jelly"], fn: "Occlusive", rating: "neutral", blurb: "The original slug-life sealer. Great for locking in moisture; heavy if you're congested.", tags: ["emollient"], note: "Very occlusive — best on dry patches or at night." },
-  { id: "dimethicone", inci: "Dimethicone", match: ["dimethicone", "cyclopentasiloxane", "cyclohexasiloxane", "polysilicone"], fn: "Silicone", rating: "neutral", blurb: "Makes skincare feel silky and smoothes the look of texture. Usually well tolerated.", tags: ["silicone"], note: "Fine for most people. If you're very breakout-prone, keep an eye on silicone-heavy layers." },
+  { id: "dimethicone", inci: "Dimethicone", match: ["dimethicone", "dimethiconol", "caprylyl methicone", "methyl trimethicone", "trisiloxane", "polymethylsilsesquioxane", "cyclopentasiloxane", "cyclohexasiloxane", "polysilicone"], fn: "Silicone", rating: "neutral", blurb: "Makes skincare feel silky and smoothes the look of texture. Usually well tolerated.", tags: ["silicone"], note: "Fine for most people. If you're very breakout-prone, keep an eye on silicone-heavy layers." },
   { id: "caprylic", inci: "Caprylic/Capric Triglyceride", fn: "Light emollient", rating: "neutral", blurb: "A light, silky emollient derived from coconut oil and glycerin. Usually non-greasy.", tags: ["emollient"] },
   { id: "propylene-glycol", inci: "Propylene Glycol", fn: "Humectant · solvent", rating: "neutral", blurb: "Helps ingredients dissolve and draws in a little water. Fine for most; a few sensitive types react.", tags: ["humectant"] },
   { id: "butylene-glycol", inci: "Butylene Glycol", fn: "Humectant · solvent", rating: "neutral", blurb: "A lightweight humectant and texture helper. Generally gentle.", tags: ["humectant"] },
@@ -93,7 +93,7 @@ export const INGREDIENTS: IngredientInfo[] = [
   { id: "arbutin", inci: "Alpha-Arbutin", aka: ["arbutin"], match: ["arbutin"], fn: "Brightening", rating: "good", blurb: "A gentle, stable relative of hydroquinone that helps fade the look of dark spots.", tags: ["brightening", "active"] },
   { id: "tranexamic", inci: "Tranexamic Acid", fn: "Brightening", rating: "good", blurb: "Popular for stubborn dark spots and post-acne marks. Usually well tolerated.", tags: ["brightening", "active"] },
   { id: "kojic", inci: "Kojic Acid", fn: "Brightening", rating: "watch", blurb: "Brightens dark spots but can be a little sensitising.", tags: ["brightening", "irritant"] },
-  { id: "licorice", inci: "Glycyrrhiza Glabra Root Extract", aka: ["licorice root extract", "liquorice root extract"], match: ["glycyrrhiza glabra", "licorice root", "liquorice root"], fn: "Soothing brightener", rating: "good", blurb: "Licorice root. Calms and helps even out tone, gently.", tags: ["soothing", "brightening", "antioxidant"] },
+  { id: "licorice", inci: "Glycyrrhiza Glabra Root Extract", aka: ["licorice root extract", "liquorice root extract", "dipotassium glycyrrhizate"], match: ["glycyrrhiza glabra", "glycyrrhiza inflata", "licorice root", "liquorice root", "dipotassium glycyrrhizate"], fn: "Soothing brightener", rating: "good", blurb: "Licorice root. Calms and helps even out tone, gently.", tags: ["soothing", "brightening", "antioxidant"] },
   { id: "caffeine", inci: "Caffeine", fn: "Antioxidant · de-puffer", rating: "good", blurb: "A little wake-up call for tired-looking eyes and skin.", tags: ["antioxidant"] },
   { id: "snail", inci: "Snail Secretion Filtrate", match: ["snail secretion", "snail mucin"], fn: "Humectant · peptide-rich", rating: "good", blurb: "Snail mucin. Hydrating, soothing and oddly beloved by the internet.", tags: ["humectant", "soothing", "peptide"] },
   { id: "cetearyl-alcohol", inci: "Cetearyl Alcohol", match: ["cetearyl alcohol", "cetyl alcohol", "stearyl alcohol", "behenyl alcohol", "arachidyl alcohol", "myristyl alcohol"], fn: "Fatty alcohol", rating: "neutral", blurb: "Not the drying kind of alcohol! These are waxy moisturisers that thicken creams and soften skin.", tags: ["emollient"] },
@@ -109,7 +109,7 @@ export const INGREDIENTS: IngredientInfo[] = [
   { id: "phenoxyethanol", inci: "Phenoxyethanol", fn: "Preservative", rating: "neutral", blurb: "A widely used preservative that keeps your product from growing mould. Generally well tolerated.", tags: ["preservative"] },
   { id: "paraben", inci: "Methylparaben", match: ["paraben", "methylparaben", "propylparaben", "butylparaben", "ethylparaben"], fn: "Preservative", rating: "neutral", blurb: "Well-studied preservatives with a (mostly unfair) bad reputation. Regulated and generally safe at cosmetic levels.", tags: ["preservative"] },
   { id: "mit", inci: "Methylisothiazolinone", aka: ["methylchloroisothiazolinone", "cmit/mit", "mi"], match: ["isothiazolinone"], fn: "Preservative", rating: "caution", blurb: "A strong preservative and a well-known contact allergen. Banned in leave-on cosmetics in the EU.", tags: ["preservative", "irritant"], note: "Avoid in leave-on products, especially for sensitive skin." },
-  { id: "sodium-benzoate", inci: "Sodium Benzoate", aka: ["potassium sorbate", "benzyl alcohol", "sorbic acid"], fn: "Preservative", rating: "neutral", blurb: "A mild, food-grade-style preservative. Fine in small amounts.", tags: ["preservative"] },
+  { id: "sodium-benzoate", inci: "Sodium Benzoate", aka: ["potassium sorbate", "benzyl alcohol", "sorbic acid", "benzoic acid", "dehydroacetic acid"], match: ["sodium benzoate", "potassium sorbate", "sorbic acid", "benzoic acid", "dehydroacetic acid"], fn: "Preservative", rating: "neutral", blurb: "A mild, food-grade-style preservative. Fine in small amounts.", tags: ["preservative"] },
   { id: "zinc-oxide", inci: "Zinc Oxide", fn: "Mineral UV filter", rating: "good", blurb: "A mineral sunscreen filter that sits on top of skin and reflects UV. Gentle, slightly whitening.", tags: ["spf"] },
   { id: "titanium-dioxide", inci: "Titanium Dioxide", fn: "Mineral UV filter / pigment", rating: "neutral", blurb: "Mineral UV filter and white pigment. Gentle and photostable.", tags: ["spf"] },
   { id: "avobenzone", inci: "Butyl Methoxydibenzoylmethane", aka: ["avobenzone"], match: ["butyl methoxydibenzoylmethane", "avobenzone"], fn: "Chemical UV filter", rating: "neutral", blurb: "A chemical filter that absorbs UVA rays. Needs to be stabilised in the formula (often with octocrylene).", tags: ["spf"] },
@@ -138,7 +138,7 @@ export const INGREDIENTS: IngredientInfo[] = [
   { id: "sodium-chloride", inci: "Sodium Chloride", aka: ["salt"], fn: "Thickener", rating: "neutral", blurb: "Plain salt, used in tiny amounts to adjust thickness and texture.", tags: [] },
   { id: "polysorbate", inci: "Polysorbate 20", aka: ["polysorbate 60", "polysorbate 80"], match: ["polysorbate"], fn: "Emulsifier", rating: "neutral", blurb: "Helps oil and water mix and keeps formulas clear. Generally well tolerated.", tags: [] },
   { id: "chlorphenesin", inci: "Chlorphenesin", fn: "Preservative", rating: "neutral", blurb: "A mild preservative often paired with phenoxyethanol. Fine for most people.", tags: ["preservative"] },
-  { id: "ph-adjusters", inci: "Sodium Hydroxide", aka: ["triethanolamine", "potassium hydroxide", "aminomethyl propanol"], match: ["sodium hydroxide", "triethanolamine", "potassium hydroxide"], fn: "pH adjuster", rating: "neutral", blurb: "Used in tiny amounts to balance a formula's acidity. Not a leave-on active at these levels.", tags: [] },
+  { id: "ph-adjusters", inci: "Sodium Hydroxide", aka: ["triethanolamine", "potassium hydroxide", "aminomethyl propanol", "tromethamine"], match: ["sodium hydroxide", "triethanolamine", "potassium hydroxide", "tromethamine"], fn: "pH adjuster", rating: "neutral", blurb: "Used in tiny amounts to balance a formula's acidity. Not a leave-on active at these levels.", tags: [] },
   { id: "ethylhexylglycerin", inci: "Ethylhexylglycerin", fn: "Preservative booster", rating: "neutral", blurb: "Helps preservatives work harder and softens the skin. Usually well tolerated.", tags: ["humectant"] },
   { id: "peg-emulsifiers", inci: "PEG-150 Pentaerythrityl Tetrastearate", aka: ["peg-6 caprylic/capric glycerides", "peg-40 hydrogenated castor oil"], match: ["peg-6 caprylic capric glycerides", "peg-150 pentaerythrityl tetrastearate", "peg-40 hydrogenated castor oil"], fn: "Emulsifier", rating: "neutral", blurb: "A PEG-based mixer that helps oils and water combine. Generally fine in normal skin.", tags: [] },
   { id: "phytosphingosine", inci: "Phytosphingosine", aka: ["phyto sphingosine", "sphingolipids"], match: ["phytosphingosine", "phyto sphingosine", "sphingolipids"], fn: "Barrier lipid", rating: "good", blurb: "A skin-identical lipid that supports the barrier and calms stressed skin.", tags: ["barrier", "soothing"] },
@@ -163,7 +163,7 @@ export const INGREDIENTS: IngredientInfo[] = [
   { id: "cocoamphodiacetate", inci: "Disodium Cocoamphodiacetate", fn: "Gentle surfactant", rating: "good", blurb: "A mild coconut-derived cleanser. A kind choice for sensitive skin.", tags: ["surfactant"] },
   { id: "myrtrimonium", inci: "Myrtrimonium Bromide", fn: "Preservative", rating: "neutral", blurb: "A mild preservative used to keep water-based products fresh.", tags: ["preservative"] },
   { id: "amino-acids", inci: "Arginine", aka: ["aspartic acid", "glycine", "alanine", "serine", "valine", "isoleucine", "proline", "threonine", "histidine", "phenylalanine", "pca"], match: ["aspartic acid", "phenylalanine", "isoleucine", "threonine", "histidine", "arginine", "proline"], fn: "Skin-identical amino acids", rating: "good", blurb: "Building blocks of your skin's natural moisturising factors. They help bind water and condition.", tags: ["humectant", "barrier"] },
-  { id: "sugars", inci: "Glucose", aka: ["maltose", "fructose", "mannitol", "xylitol", "rhamnose", "fructooligosaccharides", "sodium lactate"], match: ["fructooligosaccharides", "sodium lactate", "glucose", "maltose", "fructose", "mannitol", "xylitol", "rhamnose"], fn: "Humectant sugars", rating: "good", blurb: "Sugar alcohols and simple sugars that draw water into the skin and support a healthy surface.", tags: ["humectant"] },
+  { id: "sugars", inci: "Glucose", aka: ["maltose", "fructose", "mannitol", "xylitol", "rhamnose", "fructooligosaccharides", "sodium lactate", "sucrose", "saccharide isomerate", "glyceryl glucoside", "methyl gluceth-20"], match: ["fructooligosaccharides", "sodium lactate", "saccharide isomerate", "glyceryl glucoside", "methyl gluceth-20", "glucose", "maltose", "fructose", "mannitol", "xylitol", "rhamnose", "sucrose"], fn: "Humectant sugars", rating: "good", blurb: "Sugar alcohols and simple sugars that draw water into the skin and support a healthy surface.", tags: ["humectant"] },
   { id: "fatty-acids", inci: "Linoleic Acid", aka: ["oleic acid", "palmitic acid", "stearic acid", "phytosteryl canola glycerides", "triolein"], match: ["linoleic acid", "oleic acid", "palmitic acid", "stearic acid", "phytosteryl canola glycerides", "triolein"], fn: "Barrier fatty acid", rating: "good", blurb: "Skin-identical fatty acids that reinforce the barrier and soften rough patches.", tags: ["barrier", "emollient"] },
   { id: "cucumber", inci: "Cucumis Sativus Fruit Extract", match: ["cucumis sativus"], fn: "Soothing botanical", rating: "good", blurb: "Cucumber extract. Cooling and hydrating — classic for tired, puffy skin.", tags: ["soothing", "humectant"] },
   { id: "cetrimonium", inci: "Cetrimonium Bromide", fn: "Conditioning preservative", rating: "neutral", blurb: "A mild conditioning agent that also helps keep formulas fresh.", tags: ["preservative"] },
@@ -171,6 +171,21 @@ export const INGREDIENTS: IngredientInfo[] = [
   { id: "polyglyceryl", inci: "Polyglyceryl-3 Diisostearate", match: ["polyglyceryl-3 diisostearate"], fn: "Emulsifier", rating: "neutral", blurb: "A plant-derived emulsifier that helps rich creams blend smoothly.", tags: [] },
   { id: "nitrogen", inci: "Nitrogen", fn: "Propellant", rating: "neutral", blurb: "An inert gas used to pressurise aerosol mists. It evaporates instantly on contact.", tags: [] },
   { id: "antioxidant-esters", inci: "Pentaerythrityl Tetra-Di-T-Butyl Hydroxyhydrocinnamate", match: ["pentaerythrityl tetra-di-t-butyl hydroxyhydrocinnamate"], fn: "Antioxidant", rating: "good", blurb: "A stabilising antioxidant that keeps oils in a formula from going rancid.", tags: ["antioxidant"] },
+  { id: "hexanediol", inci: "1,2-Hexanediol", match: ["1,2-hexanediol", "hexanediol"], fn: "Solvent · humectant", rating: "neutral", blurb: "A lightweight solvent and humectant that also helps preservatives work. A modern formula staple.", tags: ["humectant", "preservative"] },
+  { id: "dextrin", inci: "Dextrin", aka: ["maltodextrin", "tapioca starch", "distarch phosphate", "hydroxypropyl starch phosphate"], match: ["dextrin", "maltodextrin", "tapioca starch", "distarch phosphate", "hydroxypropyl starch phosphate"], fn: "Texture modifier", rating: "neutral", blurb: "A plant-derived starch that absorbs excess oil and gives products a soft, silky feel.", tags: [] },
+  { id: "aloe", inci: "Aloe Barbadensis Leaf Juice", aka: ["aloe vera", "aloe barbadensis leaf extract"], match: ["aloe barbadensis", "aloe vera"], fn: "Soothing humectant", rating: "good", blurb: "Aloe leaf juice. Cooling and hydrating — a classic comfort ingredient.", tags: ["soothing", "humectant"] },
+  { id: "bht", inci: "BHT", aka: ["butylated hydroxytoluene"], fn: "Antioxidant", rating: "neutral", blurb: "Keeps the oils in a formula from going rancid. Used in small amounts.", tags: ["antioxidant"] },
+  { id: "dimethyl-isosorbide", inci: "Dimethyl Isosorbide", fn: "Solvent", rating: "neutral", blurb: "Helps active ingredients dissolve and spread evenly across skin.", tags: [] },
+  { id: "light-emollients", inci: "Isohexadecane", aka: ["isododecane", "dibutyl adipate", "c10-18 triglycerides", "c13-14 isoparaffin", "isononyl isononanoate", "heptyl undecylenate", "cetyl ethylhexanoate", "diethylhexyl succinate", "triethylhexanoin", "isopropyl stearate", "isopropyl lauroyl sarcosinate"], match: ["isohexadecane", "isododecane", "dibutyl adipate", "c10-18 triglycerides", "c13-14 isoparaffin", "isononyl isononanoate", "heptyl undecylenate", "cetyl ethylhexanoate", "diethylhexyl succinate", "triethylhexanoin", "isopropyl stearate", "isopropyl lauroyl sarcosinate"], fn: "Lightweight emollient", rating: "neutral", blurb: "A weightless, fast-drying emollient that helps sunscreens and serums spread without grease.", tags: ["emollient"] },
+  { id: "film-formers", inci: "Hydroxyethyl Acrylate/Sodium Acryloyldimethyl Taurate Copolymer", aka: ["ammonium polyacryloyldimethyl taurate", "sodium polyacryloyldimethyl taurate", "ammonium acryloyldimethyltaurate/vp copolymer", "sodium acrylate/sodium acryloyldimethyl taurate copolymer", "sodium acryloyldimethyltaurate/vp crosspolymer", "acrylates copolymer", "polyacrylate crosspolymer-6", "vp/eicosene copolymer", "polyurethane-62", "pvm/ma copolymer", "sodium polyacrylate", "polyquaternium-7", "polyquaternium-39", "polyquaternium-51", "polyquaternium-53", "polyquaternium-67", "polyisobutene", "polyester-7", "polyester-5"], match: ["hydroxyethyl acrylate/sodium acryloyldimethyl taurate copolymer", "ammonium polyacryloyldimethyl taurate", "sodium polyacryloyldimethyl taurate", "ammonium acryloyldimethyltaurate/vp copolymer", "sodium acrylate/sodium acryloyldimethyl taurate copolymer", "sodium acryloyldimethyltaurate/vp crosspolymer", "acrylates copolymer", "polyacrylate crosspolymer-6", "vp/eicosene copolymer", "polyurethane-62", "pvm/ma copolymer", "sodium polyacrylate", "polyquaternium", "polyisobutene", "polyester-7", "polyester-5"], fn: "Rheology modifier", rating: "neutral", blurb: "A film-forming polymer that gives gels and lotions a smooth, cushioned texture.", tags: [] },
+  { id: "olive-emulsifiers", inci: "Cetearyl Olivate", aka: ["sorbitan olivate", "sorbitan isostearate", "sorbitan sesquioleate", "sorbitan oleate", "sorbitan tristearate", "sorbitan stearate"], match: ["cetearyl olivate", "sorbitan olivate", "sorbitan isostearate", "sorbitan sesquioleate", "sorbitan oleate", "sorbitan tristearate", "sorbitan stearate"], fn: "Olive-derived emulsifier", rating: "neutral", blurb: "Plant-derived emulsifiers that give creams and lotions a soft, silky finish.", tags: [] },
+  { id: "sodium-phytate", inci: "Sodium Phytate", aka: ["phytic acid", "sodium metaphosphate"], match: ["sodium phytate", "phytic acid", "sodium metaphosphate"], fn: "Chelator", rating: "neutral", blurb: "A plant-derived chelator that keeps formulas stable and fresh.", tags: [] },
+  { id: "stearoyl-glutamate", inci: "Sodium Stearoyl Glutamate", aka: ["stearoyl glutamic acid"], match: ["sodium stearoyl glutamate", "stearoyl glutamic acid"], fn: "Emulsifier", rating: "neutral", blurb: "A mild, amino-acid-derived emulsifier that helps oil and water stay blended.", tags: [] },
+  { id: "adenosine", inci: "Adenosine", fn: "Soothing active", rating: "good", blurb: "A yeast-derived ingredient that helps calm skin and supports a smoother-looking texture.", tags: ["soothing", "active"] },
+  { id: "ginseng", inci: "Panax Ginseng Root Extract", aka: ["panax ginseng root water", "panax ginseng callus culture extract", "panax ginseng berry extract"], match: ["panax ginseng"], fn: "Antioxidant botanical", rating: "good", blurb: "Ginseng root. A traditional antioxidant botanical that helps skin look refreshed.", tags: ["antioxidant", "soothing"] },
+  { id: "polyglutamic", inci: "Polyglutamic Acid", fn: "Humectant", rating: "good", blurb: "A fermentation-derived humectant that holds water and helps skin feel bouncy.", tags: ["humectant"] },
+  { id: "glucosides", inci: "Cetearyl Glucoside", aka: ["coco-glucoside", "decyl glucoside", "lauryl glucoside", "arachidyl glucoside"], match: ["cetearyl glucoside", "coco-glucoside", "decyl glucoside", "lauryl glucoside", "arachidyl glucoside"], fn: "Gentle sugar emulsifier", rating: "good", blurb: "Plant-derived sugar-based emulsifiers and mild cleansers. Kind to most skin.", tags: ["surfactant"] },
+  { id: "ferments", inci: "Lactobacillus Ferment", aka: ["lactobacillus ferment lysate", "saccharomyces ferment", "saccharomyces lysate", "saccharomyces ferment filtrate", "vitreoscilla ferment", "galactomyces ferment filtrate", "lactobacillus ferment lysate filtrate"], match: ["lactobacillus ferment", "saccharomyces ferment", "saccharomyces lysate", "vitreoscilla ferment", "galactomyces ferment"], fn: "Probiotic ferment", rating: "good", blurb: "Fermented yeast or bacteria filtrates. Skin-conditioning and often soothing.", tags: ["soothing", "antioxidant"] },
 ];
 
 const EXACT = new Map<string, IngredientInfo>();
@@ -238,18 +253,37 @@ export function parseInci(text: string): ParsedIngredient[] {
     .replace(/\r/g, "\n")
     .replace(/^\s*(ingredients?|inci|composition)\s*[:\-–]\s*/i, "")
     .replace(/\n+/g, ", ")
-    .replace(/[•·|]/g, ",")
+    .replace(/[•·|⚫●]/g, ",")
     .replace(/\s+-\s+/g, ", ");
   // Some labels separate with " / " but ingredients themselves contain slashes (Aqua/Water/Eau) — keep slashes.
-  const parts = t.split(/[,;]+/).map((p) => p.trim()).filter(Boolean);
+  // Split on commas/semicolons only outside parentheses so "(6,000 ppm)" stays intact.
+  const parts: string[] = [];
+  let depth = 0;
+  let cur = "";
+  const chars = Array.from(t);
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (ch === "(") depth++;
+    else if (ch === ")") depth = Math.max(0, depth - 1);
+    // Keep numeric thousands/decimal separators like "1,2-Hexanediol" or "6,000 ppm" intact.
+    const isDigitComma = ch === "," && /\d/.test(chars[i - 1] || "") && /\d/.test(chars[i + 1] || "");
+    if ((ch === "," || ch === ";") && depth === 0 && !isDigitComma) {
+      parts.push(cur);
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  parts.push(cur);
+  const trimmed = parts.map((p) => p.trim()).filter(Boolean);
   const out: ParsedIngredient[] = [];
   const seen = new Set<string>();
   let pos = 0;
-  for (const raw of parts) {
+  for (const raw of trimmed) {
     // Drop trailing fragrance-free/claims fragments that are too long to be a single INCI name
     if (raw.length > 90 && !raw.includes("(")) continue;
     const pctMatch = raw.match(/(\d+(?:[.,]\d+)?)\s*%/);
-    const cleanRaw = raw.replace(/[.*†‡]+$/g, "").trim();
+    const cleanRaw = raw.replace(/^[\s\-–—]+/, "").replace(/[.*†‡]+$/g, "").trim();
     const normalized = normName(cleanRaw);
     if (!normalized || normalized.length < 2) continue;
     if (seen.has(normalized)) continue;
@@ -377,13 +411,11 @@ export function analyzeProduct(ingredientsText: string, ctx: ProductContext = {}
   const seenFlag = new Set<string>();
 
   let goodSeen = 0;
-  let activeSeen = 0;
 
   for (const p of parsed) {
     const info = p.info;
     if (!info) continue;
     const tags = info.tags;
-    const n = p.normalized;
     const isFirstFew = p.position <= 6;
 
     // Bonuses
@@ -406,7 +438,6 @@ export function analyzeProduct(ingredientsText: string, ctx: ProductContext = {}
       !tags.includes("exfoliant")
     ) {
       bonus += 2;
-      activeSeen++;
     }
     if (tags.includes("retinoid")) bonus += 3;
 

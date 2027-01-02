@@ -997,6 +997,7 @@ button, a, input, select, textarea {
   max-width: 560px;
   max-height: min(90dvh, 860px);
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: var(--glass-strong);
@@ -1962,6 +1963,7 @@ h1, h2, h3, .font-display {
   .mood-btn { min-height: 64px; min-width: 40px; }
   .link-row { min-height: 52px; }
   .sync-eye { width: 44px; height: 44px; right: 2px; }
+  .peel { min-height: 44px; }
 }
 
 /* ── Accessibility: transparency, contrast, motion ─────────────────────── */

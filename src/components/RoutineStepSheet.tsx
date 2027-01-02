@@ -207,7 +207,7 @@ export default function RoutineStepSheet({
           <input
             id="step-name"
             className="input"
-            placeholder="e.g. Gentle cleanser, Vitamin C serum, SPF 50"
+            placeholder="e.g. Gentle cleanser"
             value={name}
             maxLength={60}
             onChange={(e) => {
@@ -233,7 +233,7 @@ export default function RoutineStepSheet({
               </button>
             ))}
           </div>
-          <div className="flex gap-1.5">
+          <div className="grid grid-cols-4 gap-1.5 sm:flex">
             {EVERY_DAY.map((d) => {
               const active = days.includes(d);
               return (
@@ -243,7 +243,7 @@ export default function RoutineStepSheet({
                   onClick={() => toggleDay(d)}
                   aria-pressed={active}
                   aria-label={`${DAY_LABELS[d]} ${active ? "on" : "off"}`}
-                  className="flex h-10 flex-1 items-center justify-center rounded-xl text-[0.72rem] font-bold transition-all active:scale-95"
+                  className="flex h-11 min-w-0 items-center justify-center rounded-xl text-[0.72rem] font-bold transition-all active:scale-95 sm:flex-1"
                   style={{
                     background: active ? "color-mix(in srgb, var(--accent) 16%, transparent)" : "var(--chip)",
                     border: `1px solid ${active ? "color-mix(in srgb, var(--accent) 55%, transparent)" : "var(--chip-border)"}`,
@@ -268,7 +268,7 @@ export default function RoutineStepSheet({
             <label className="label" htmlFor="step-notes">
               Note <span className="font-normal">(optional)</span>
             </label>
-            <input id="step-notes" className="input" placeholder="2 pumps, damp skin…" value={notes} maxLength={120} onChange={(e) => setNotes(e.target.value)} />
+            <input id="step-notes" className="input" placeholder="e.g. 2 pumps" value={notes} maxLength={120} onChange={(e) => setNotes(e.target.value)} />
           </div>
         </div>
 
